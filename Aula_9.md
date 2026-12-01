@@ -7,10 +7,10 @@
 * **Grupo:** Grupo 2
 * **Data:** 26/11/2026
 * **Integrantes (Nome completo / Usuário / Matrícula):**  
-  * Matheus Nascimento (`matheus.nascimento`)
-  * José Duda (`jose.duda`)
-  * Daniel Costa (`daniel.costa`)
-  * Mateus Santos (`mateus.santos`)
+  * Matheus Nascimento (`matheus.nascimento`). Matrícula: 2023002369
+  * José Duda (`jose.duda`). Matrícula: 2023002289
+  * Daniel Costa (`daniel.costa`). Matrícula: 2023002055.
+  * Mateus Santos (`mateus.santos`). Matrícula: 2023000622.
   * Administrador (`administrador` — Conta de manutenção)
 
 ---
@@ -31,7 +31,7 @@ A solução estabelece o servidor **`ns1`** (`192.168.26.34`) como DNS primário
 * **Sub-rede LAN Privada do Grupo:** `192.168.26.32/28` (Máscara: `255.255.255.240`, Broadcast: `192.168.26.47`)
 * **Encaminhadores Externos (Forwarders):** `172.20.0.10`, `172.20.0.11`
 
-&gt; ℹ️ **Nota sobre as Interfaces de Rede:**Todas as 7 VMs foram provisionadas originalmente com duas interfaces de rede: a **`ens160`** (WAN / Acesso externo via VPN para gerenciamento SSH) e a **`ens192`** (LAN interna do Grupo 2 em `192.168.26.32/28`).
+&gt; ℹ️ **Nota sobre as Interfaces de Rede:** Todas as 7 VMs foram provisionadas originalmente com duas interfaces de rede: a **`ens160`** (WAN / Acesso externo via VPN para gerenciamento SSH) e a **`ens192`** (LAN interna do Grupo 2 em `192.168.26.32/28`).
 
 ### Tabela de Mapeamento de IPs e Serviços do Grupo 2
 
@@ -71,45 +71,45 @@ Conteúdo configurado no `/etc/hosts` da VM `ns1`:
 
 ##### 1\. Gateway (`gw`)
 
-\--Image of: --Hostname GW *Figura 4.1.1: Hostname configurado no Gateway (gw).*
+![Hostname GW](imagens/aula9/hostname-gw.png) *Figura 4.1.1: Hostname configurado no Gateway (gw).*
 
-\--Image of: --/etc/hosts GW *Figura 4.1.2: Arquivo /etc/hosts limpo no Gateway (gw).*
+![/etc/hosts GW](imagens/aula9/etc_hosts_gw.png) *Figura 4.1.2: Arquivo /etc/hosts limpo no Gateway (gw).*
 
 ##### 2\. DNS Primário (`ns1`)
 
-\--Image of: --Hostname NS1 *Figura 4.1.3: Hostname configurado no DNS Primário (ns1).*
+![Hostname NS1](imagens/aula9/hostname-ns1.png) *Figura 4.1.3: Hostname configurado no DNS Primário (ns1).*
 
-\--Image of: --/etc/hosts NS1 *Figura 4.1.4: Arquivo /etc/hosts limpo no DNS Primário (ns1).*
+![/etc/hosts NS1](imagens/aula9/etc_hosts_ns1.png) *Figura 4.1.4: Arquivo /etc/hosts limpo no DNS Primário (ns1).*
 
 ##### 3\. DNS Secundário (`ns2`)
 
-\--Image of: --Hostname NS2 *Figura 4.1.5: Hostname configurado no DNS Secundário (ns2).*
+![Hostname NS2](imagens/aula9/hostname-ns2.png) *Figura 4.1.5: Hostname configurado no DNS Secundário (ns2).*
 
-\--Image of: --/etc/hosts NS2 *Figura 4.1.6: Arquivo /etc/hosts limpo no DNS Secundário (ns2).*
+![/etc/hosts NS2](imagens/aula9/etc_hosts_ns2.png) *Figura 4.1.6: Arquivo /etc/hosts limpo no DNS Secundário (ns2).*
 
 ##### 4\. Servidor Web / SFTP (`www`)
 
-\--Image of: --Hostname WWW *Figura 4.1.7: Hostname configurado no Servidor Web (www).*
+![Hostname WWW](imagens/aula9/hostname-www.png) *Figura 4.1.7: Hostname configurado no Servidor Web (www).*
 
-\--Image of: --/etc/hosts WWW *Figura 4.1.8: Arquivo /etc/hosts limpo no Servidor Web (www).*
+![/etc/hosts WWW](imagens/aula9/etc_hosts_www.png) *Figura 4.1.8: Arquivo /etc/hosts limpo no Servidor Web (www).*
 
 ##### 5\. Banco de Dados (`bd`)
 
-\--Image of: --Hostname BD *Figura 4.1.9: Hostname configurado no Banco de Dados (bd).*
+![Hostname BD](imagens/aula9/hostname-db.png) *Figura 4.1.9: Hostname configurado no Banco de Dados (bd).*
 
-\--Image of: --/etc/hosts BD *Figura 4.1.10: Arquivo /etc/hosts limpo no Banco de Dados (bd).*
+![/etc/hosts BD](imagens/aula9/etc_hosts_bd.png) *Figura 4.1.10: Arquivo /etc/hosts limpo no Banco de Dados (bd).*
 
 ##### 6\. Servidor de Arquivos (`arquivos`)
 
-\--Image of: --Hostname Arquivos *Figura 4.1.11: Hostname configurado no Servidor de Arquivos (arquivos).*
+![Hostname Arquivos](imagens/aula9/hostname-arquivos.png) *Figura 4.1.11: Hostname configurado no Servidor de Arquivos (arquivos).*
 
-\--Image of: --/etc/hosts Arquivos *Figura 4.1.12: Arquivo /etc/hosts limpo no Servidor de Arquivos (arquivos).*
+![/etc/hosts Arquivos](imagens/aula9/etc_hosts_arquivos.png) *Figura 4.1.12: Arquivo /etc/hosts limpo no Servidor de Arquivos (arquivos).*
 
 ##### 7\. Servidor de Diretório (`ldap`)
 
-\--Image of: --Hostname LDAP *Figura 4.1.13: Hostname configurado no Servidor LDAP (ldap).*
+![Hostname LDAP](imagens/aula9/hostname-ldap.png) *Figura 4.1.13: Hostname configurado no Servidor LDAP (ldap).*
 
-\--Image of: --/etc/hosts LDAP *Figura 4.1.14: Arquivo /etc/hosts limpo no Servidor LDAP (ldap).*
+![/etc/hosts LDAP](imagens/aula9/etc_hosts_ldap.png) *Figura 4.1.14: Arquivo /etc/hosts limpo no Servidor LDAP (ldap).*
 
 ---
 
@@ -140,19 +140,19 @@ network:
 
 #### Evidências do Netplan por máquina:
 
-\--Image of: --Netplan GW *Figura 4.2.1: Configuração Netplan no Gateway (gw).*
+![Netplan GW](imagens/aula9/netplan_gw.png) *Figura 4.2.1: Configuração Netplan no Gateway (gw).*
 
-\--Image of: --Netplan NS1 *Figura 4.2.2: Configuração Netplan no DNS Primário (ns1).*
+![Netplan NS1](imagens/aula9/netplan_ns1.png) *Figura 4.2.2: Configuração Netplan no DNS Primário (ns1).*
 
-\--Image of: --Netplan NS2 *Figura 4.2.3: Configuração Netplan no DNS Secundário (ns2).*
+![Netplan NS2](imagens/aula9/netplan_ns2.png) *Figura 4.2.3: Configuração Netplan no DNS Secundário (ns2).*
 
-\--Image of: --Netplan WWW *Figura 4.2.4: Configuração Netplan no Servidor Web (www).*
+![Netplan WWW](imagens/aula9/netplan_www.png) *Figura 4.2.4: Configuração Netplan no Servidor Web (www).*
 
-\--Image of: --Netplan BD *Figura 4.2.5: Configuração Netplan no Banco de Dados (bd).*
+![Netplan BD](imagens/aula9/netplan_bd.png) *Figura 4.2.5: Configuração Netplan no Banco de Dados (bd).*
 
-\--Image of: --Netplan Arquivos *Figura 4.2.6: Configuração Netplan no Servidor de Arquivos (arquivos).*
+![Netplan Arquivos](imagens/aula9/netplan_arquivos.png) *Figura 4.2.6: Configuração Netplan no Servidor de Arquivos (arquivos).*
 
-\--Image of: --Netplan LDAP *Figura 4.2.7: Configuração Netplan no Servidor LDAP (ldap).*
+![Netplan LDAP](imagens/aula9/netplan_ldap.png) *Figura 4.2.7: Configuração Netplan no Servidor LDAP (ldap).*
 
 ---
 
@@ -186,7 +186,8 @@ options {
 
 ```
 
-\--Image of: --Arquivo named.conf.options no ns1 *Figura 4.3.1: Arquivo /etc/bind/named.conf.options configurado no ns1.*
+![Arquivo named.conf.options no ns1](imagens/aula9/arquivo_named.conf.options_ns1.png)  
+*Figura 4.3.1: Arquivo /etc/bind/named.conf.options configurado no ns1.*
 
 #### Step 3: Declaração de Zonas (`/etc/bind/named.conf.local`)
 
@@ -209,7 +210,8 @@ zone "26.168.192.in-addr.arpa" {
 
 ```
 
-\--Image of: --Arquivo named.conf.local no ns1 *Figura 4.3.2: Arquivo /etc/bind/named.conf.local configurado no ns1.*
+![Arquivo named.conf.local no ns1](imagens/aula9/arquivo_named.conf.local_ns1.png)  
+*Figura 4.3.2: Arquivo /etc/bind/named.conf.local configurado no ns1.*
 
 #### Step 4: Arquivo da Zona Direta (`/etc/bind/db.grupo2`)
 
@@ -235,7 +237,7 @@ ldap     IN  A   192.168.26.39
 
 ```
 
-\--Image of: --Arquivo db.grupo2 no ns1 *Figura 4.3.3: Arquivo de zona direta /etc/bind/db.grupo2.*
+![Arquivo db.grupo2 no ns1](imagens/aula9/arquivo_db.grupo2.png) *Figura 4.3.3: Arquivo de zona direta /etc/bind/db.grupo2.*
 
 #### Step 5: Arquivo da Zona Reversa (`/etc/bind/db.192.168.26`)
 
@@ -257,7 +259,7 @@ $TTL 3600
 
 ```
 
-\--Image of: --Arquivo db.192.168.26 no ns1 *Figura 4.3.4: Arquivo de zona reversa /etc/bind/db.192.168.26.*
+![Arquivo db.192.168.26 no ns1](imagens/aula9/arquivo_db.192.168.26.png) *Figura 4.3.4: Arquivo de zona reversa /etc/bind/db.192.168.26.*
 
 #### Step 6: Validação e Inicialização no `ns1`
 
@@ -269,7 +271,7 @@ sudo systemctl restart named
 
 ```
 
-\--Image of: --Validação e inicialização do named no ns1 *Figura 4.3.5: Validação da sintaxe das zonas com named-checkzone (OK) e reinicialização do serviço named.*
+![Validação e inicialização do named no ns1](imagens/aula9/validacao_inicializacao_named.png) *Figura 4.3.5: Validação da sintaxe das zonas com named-checkzone (OK) e reinicialização do serviço named.*
 
 ---
 
@@ -314,139 +316,139 @@ Nesta seção são apresentadas as evidências de validação funcional do servi
 
 Teste de consulta local no `ns1` confirmando a resolução do FQDN `www.grupo2.bsi-26-2.maceio.lab`.
 
-\--Image of: --Consulta dig para www no ns1 *Figura 5.1: Comando dig para www.grupo2.bsi-26-2.maceio.lab executado no ns1 (retornando 192.168.26.36).*
+![Consulta dig para www no ns1](imagens/aula9/comando_dig_para_www_no_ns1.png) *Figura 5.1: Comando dig para www.grupo2.bsi-26-2.maceio.lab executado no ns1 (retornando 192.168.26.36).*
 
 ### 5.2\. Consulta Direta no DNS Secundário (`ns2`)
 
 Validação de resposta curta obtida diretamente do `ns2` (`192.168.26.35`).
 
-\--Image of: --Consulta dig short no ns2 *Figura 5.2: Comando dig short para www no ns2 (retornando 192.168.26.36).*
+![Consulta dig short no ns2](imagens/aula9/comando_dig_short_www_no_ns2.png) *Figura 5.2: Comando dig short para www no ns2 (retornando 192.168.26.36).*
 
 ### 5.3\. Resolução Autoritativa a partir de Cliente (`ldap`) com Flags
 
 Consulta executada a partir do host `ldap` para o FQDN do servidor web, destacando as flags do cabeçalho DNS.
 
-\--Image of: --Consulta dig do ldap para www exibindo flags *Figura 5.3: Consulta dig do host ldap para www exibindo as flags qr aa rd ra (com destaque para a resposta autoritativa aa).*
+![Consulta dig do ldap para www exibindo flags](imagens/aula9/comando_dig_do_ldap_para_www_aparecendo_flags.png) *Figura 5.3: Consulta dig do host ldap para www exibindo as flags qr aa rd ra (com destaque para a resposta autoritativa aa).*
 
 ### 5.4\. Resolução por Nome Curto
 
 Validação de resolução utilizando apenas o nome do host `ldap` através do sufixo de busca do Netplan.
 
-\--Image of: --Consulta dig short ldap *Figura 5.4: Comando dig +search +short ldap retornando 192.168.26.39.*
+![Consulta dig short ldap](imagens/aula9/comando_dig_short_ldap.png) *Figura 5.4: Comando dig +search +short ldap retornando 192.168.26.39.*
 
 ### 5.5\. Pesquisa Reversa (PTR)
 
 Validação da conversão do IP `.39` de volta para o FQDN oficial.
 
-\--Image of: --Pesquisa reversa para ldap *Figura 5.5: Consulta reversa dig -x 192.168.26.39 +short retornando ldap.grupo2.bsi-26-2.maceio.lab..*
+![Pesquisa reversa para ldap](imagens/aula9/coamndo_dig_pesquisa_reversa_ldap.png) *Figura 5.5: Consulta reversa dig -x 192.168.26.39 +short retornando ldap.grupo2.bsi-26-2.maceio.lab..*
 
 ### 5.6\. Sincronismo do Registro SOA entre `ns1` e `ns2`
 
 Verificação do serial da zona nos dois servidores DNS, confirmando a paridade.
 
-\--Image of: --Comparação SOA entre ns1 e ns2 *Figura 5.6: Resposta idêntica do registro SOA no ns1 e ns2 exibindo o serial 2026112601.*
+![Comparação SOA entre ns1 e ns2](imagens/aula9/comando_dig_soa_resposta_identica_ns1_ns2.png) *Figura 5.6: Resposta idêntica do registro SOA no ns1 e ns2 exibindo o serial 2026112601.*
 
 ### 5.7\. Teste de Tolerância a Falhas / Failover (Parada do `ns1`)
 
 Suspensão do serviço BIND9 no `ns1` (`sudo systemctl stop named`) e realização de consulta no cliente.
 
-\--Image of: --Failover com named desativado no ns1 *Figura 5.7: Resolução de nome mantida durante a parada do ns1, sendo atendida de forma transparente pelo secundário ns2.*
+![Failover com named desativado no ns1](imagens/aula9/comando_dig_com_named_do_ns1_desativado.png) *Figura 5.7: Resolução de nome mantida durante a parada do ns1, sendo atendida de forma transparente pelo secundário ns2.*
 
 ### 5.8\. Resolução Externa via Encaminhadores (Forwarders)
 
 Teste de consulta para domínio externo (`google.com`).
 
-\--Image of: --Resolução para Google via forwarders *Figura 5.8: Consulta dig +short google.com retornando o IP público obtido via encaminhadores.*
+![Resolução para Google via forwarders](imagens/aula9/comando_dig_para_google_retornando_ip_externo.png) *Figura 5.8: Consulta dig +short google.com retornando o IP público obtido via encaminhadores.*
 
 ---
 
 ### 5.9\. Teste Dinâmico de Atualização de Zona e Sincronismo AXFR
 
-Demonstração da alteração dinâmica de registro no servidor primário (), recarga do serviço, notificação automática (*NOTIFY*) e transferência de zona (*AXFR*) para o secundário ().
+Demonstração da alteração dinâmica de registro no servidor primário (`ns1`), recarga do serviço, notificação automática (*NOTIFY*) e transferência de zona (*AXFR*) para o secundário (`ns2`).
 
-#### Step 1: Adição do Registro Temporário no
+#### Step 1: Adição do Registro Temporário no `ns1`
 
-Inclusão da linha no arquivo e alteração do serial para .
+Inclusão da linha no arquivo de zona e alteração do serial para `2026112602`.
 
-\--Image of: --Adicionando linha teste no db.grupo2 *Figura 5.9: Edição do arquivo db.grupo2 no ns1 incluindo o host teste e incrementando o serial SOA.*
+![Adicionando linha teste no db.grupo2](imagens/aula9/adicionando_linha_teste_db.grupo2.png) *Figura 5.9: Edição do arquivo db.grupo2 no ns1 incluindo o host teste e incrementando o serial SOA.*
 
-#### Step 2: Recarga e Validação da Zona no
+#### Step 2: Recarga e Validação da Zona no `ns1`
 
-Execução dos utilitários e no servidor .
+Execução de `named-checkzone` e `rndc reload` no servidor `ns1`.
 
-\--Image of: --Reiniciando zona com rndc no ns1 *Figura 5.10: Validação de sintaxe e reload da zona grupo2.bsi-26-2.maceio.lab via rndc reload no ns1.*
+![Reiniciando zona com rndc no ns1](imagens/aula9/teste_db_grupo_2_reiniciando_rndc.png) *Figura 5.10: Validação de sintaxe e reload da zona grupo2.bsi-26-2.maceio.lab via rndc reload no ns1.*
 
-#### Step 3: Verificação dos Logs de Transferência no
+#### Step 3: Verificação dos Logs de Transferência no `ns2`
 
-Inspeção do log do sistema no servidor comprovando o recebimento da notificação e a transferência da nova zona.
+Inspeção do log do sistema no servidor `ns2`, comprovando o recebimento da notificação e a transferência da nova zona.
 
-\--Image of: --Logs de transferência no ns2 *Figura 5.11: Leitura do journalctl no ns2 exibindo a notificação do ns1 e o recebimento da nova zona com serial 2026112602.*
+![Logs de transferência no ns2](imagens/aula9/teste_db_grupo_2_journal_ctl.png) *Figura 5.11: Leitura do journalctl no ns2 exibindo a notificação do ns1 e o recebimento da nova zona com serial 2026112602.*
 
 #### Step 4: Consulta do Registro no DNS Secundário
 
-Consulta realizada a partir de uma VM cliente diretamente ao servidor .
+Consulta realizada a partir de uma VM cliente diretamente ao servidor `ns2`.
 
-\--Image of: --Consulta dig do host teste no ns2 *Figura 5.12: Consulta com dig @192.168.26.35 teste.grupo2.bsi-26-2.maceio.lab +short retornando o IP 192.168.26.40.*
+![Consulta dig do host teste no ns2](imagens/aula9/teste_db_grupo_2_dig_ldap_retornando_40.png) *Figura 5.12: Consulta com dig @192.168.26.35 teste.grupo2.bsi-26-2.maceio.lab +short retornando o IP 192.168.26.40.*
 
 #### Step 5: Remoção do Registro e Atualização Final do Serial
 
-Limpeza do host de teste no e novo incremento do serial SOA para garantir a consistência final.
+Limpeza do host de teste no `ns1` e novo incremento do serial SOA para `2026112603`, garantindo a consistência final.
 
-\--Image of: --Finalização do teste e incremento do serial *Figura 5.13: Remoção do host teste e incremento final do serial no ns1.*
+![Finalização do teste e incremento do serial](imagens/aula9/finalizacao_teste_db_novo_serial.png) *Figura 5.13: Remoção do host teste e incremento final do serial no ns1.*
 
 ### 5.10\. Exercícios de Conferência em Lote na Rede
 
-#### 1\. Testes de Conectividade ICMP por Nome Curto ()
+#### 1\. Testes de Conectividade ICMP por Nome Curto
 
 Validação do funcionamento da resolução por nome curto utilizando a diretiva do Netplan a partir das diversas VMs da rede.
 
-\--Image of: --Ping de bd para gw *Figura 5.14: Teste de conectividade ICMP de bd para gw por nome curto.*
+![Ping de bd para gw](imagens/aula9/ping_c_db_gw.png) *Figura 5.14: Teste de conectividade ICMP de bd para gw por nome curto.*
 
-\--Image of: --Ping de www para ns1 *Figura 5.15: Teste de conectividade ICMP de www para ns1 por nome curto.*
+![Ping de www para ns1](imagens/aula9/ping_c_www_ns1.png) *Figura 5.15: Teste de conectividade ICMP de www para ns1 por nome curto.*
 
-\--Image of: --Ping de ldap para ns2 *Figura 5.16: Teste de conectividade ICMP de ldap para ns2 por nome curto.*
+![Ping de ldap para ns2](imagens/aula9/ping_c_ldap_ns2.png) *Figura 5.16: Teste de conectividade ICMP de ldap para ns2 por nome curto.*
 
-\--Image of: --Ping de arquivos para ldap *Figura 5.17: Teste de conectividade ICMP de arquivos para ldap por nome curto.*
+![Ping de arquivos para ldap](imagens/aula9/ping_c_arquivos_ldap.png) *Figura 5.17: Teste de conectividade ICMP de arquivos para ldap por nome curto.*
 
-#### 2\. Consultas Diretas em Lote ( / )
+#### 2\. Consultas DNS Diretas em Lote
 
 Evidências de consultas diretas entre os diferentes nós da rede privada do Grupo 2.
 
-\--Image of: --Consulta dig de bd para gw *Figura 5.18: Resolução de nome direta executada de bd para gw.*
+![Consulta dig de bd para gw](imagens/aula9/dig_db_gw.png) *Figura 5.18: Resolução de nome direta executada de bd para gw.*
 
-\--Image of: --Consulta dig de arquivos para ns1 *Figura 5.19: Resolução de nome direta executada de arquivos para ns1.*
+![Consulta dig de arquivos para ns1](imagens/aula9/dig_arquivos_ns1.png) *Figura 5.19: Resolução de nome direta executada de arquivos para ns1.*
 
-\--Image of: --Consulta dig de ldap para ns2 *Figura 5.20: Resolução de nome direta executada de ldap para ns2.*
+![Consulta dig de ldap para ns2](imagens/aula9/dig_ldap_ns2.png) *Figura 5.20: Resolução de nome direta executada de ldap para ns2.*
 
-\--Image of: --Consulta dig de ns2 para www *Figura 5.21: Resolução de nome direta executada de ns2 para www.*
+![Consulta dig de ns2 para www](imagens/aula9/dig_ns2_www.png) *Figura 5.21: Resolução de nome direta executada de ns2 para www.*
 
-\--Image of: --Consulta dig de arquivos para bd *Figura 5.22: Resolução de nome direta executada de arquivos para bd.*
+![Consulta dig de arquivos para bd](imagens/aula9/dig_arquivos_bd.png) *Figura 5.22: Resolução de nome direta executada de arquivos para bd.*
 
-\--Image of: --Consulta dig de ns1 para arquivos *Figura 5.23: Resolução de nome direta executada de ns1 para arquivos.*
+![Consulta dig de ns1 para arquivos](imagens/aula9/dig_ns1_arquivos.png) *Figura 5.23: Resolução de nome direta executada de ns1 para arquivos.*
 
-\--Image of: --Consulta dig de ns1 para ldap *Figura 5.24: Resolução de nome direta executada de ns1 para ldap.*
+![Consulta dig de ns1 para ldap](imagens/aula9/dig_ns1_ldap.png) *Figura 5.24: Resolução de nome direta executada de ns1 para ldap.*
 
-#### 3\. Consultas Reversas em Lote ()
+#### 3\. Consultas Reversas em Lote
 
-Validação dos registros de ponteiro PTR da zona reversa .
+Validação dos registros de ponteiro PTR da zona reversa `26.168.192.in-addr.arpa`.
 
-\--Image of: --Pesquisa reversa de www para gw *Figura 5.25: Consulta reversa realizada de www apontando para o IP 192.168.26.33 (gw).*
+![Pesquisa reversa de www para gw](imagens/aula9/dig_reverso_www_gw.png) *Figura 5.25: Consulta reversa realizada de www apontando para o IP 192.168.26.33 (gw).*
 
-\--Image of: --Pesquisa reversa de bd para ns1 *Figura 5.26: Consulta reversa realizada de bd apontando para o IP 192.168.26.34 (ns1).*
+![Pesquisa reversa de bd para ns1](imagens/aula9/dig_reverso_bd_ns1.png) *Figura 5.26: Consulta reversa realizada de bd apontando para o IP 192.168.26.34 (ns1).*
 
-\--Image of: --Pesquisa reversa de ldap para ns2 *Figura 5.27: Consulta reversa realizada de ldap apontando para o IP 192.168.26.35 (ns2).*
+![Pesquisa reversa de ldap para ns2](imagens/aula9/dig_short_ldap_ns2.png) *Figura 5.27: Consulta reversa realizada de ldap apontando para o IP 192.168.26.35 (ns2).*
 
-\--Image of: --Pesquisa reversa de ns1 para ldap *Figura 5.28: Consulta reversa realizada de ns1 apontando para o IP 192.168.26.39 (ldap).*
+![Pesquisa reversa de ns1 para ldap](imagens/aula9/dig_short_ns1_ldap.png) *Figura 5.28: Consulta reversa realizada de ns1 apontando para o IP 192.168.26.39 (ldap).*
 
 ### 5.11\. Fundamentação Teórica sobre o Serial do SOA
 
-#### 1\. Por que o mostra o mesmo serial do ?
+#### 1\. Por que o `ns2` mostra o mesmo serial do `ns1`?
 
-A transferência de zona (*AXFR/IXFR*) replica o cabeçalho SOA (*Start of Authority*) na íntegra a partir do servidor primário para o secundário. A paridade dos números de serial entre e comprova matematicamente que ambos os servidores estão sincronizados e distribuindo exatamente a mesma versão da base de dados de nomes do Grupo 2.
+A transferência de zona (*AXFR/IXFR*) replica o cabeçalho SOA (*Start of Authority*) na íntegra a partir do servidor primário para o secundário. A paridade dos números de serial entre `ns1` e `ns2` comprova que ambos os servidores estão sincronizados e distribuindo exatamente a mesma versão da base de dados de nomes do Grupo 2.
 
 #### 2\. O que acontece se alterar a zona e esquecer de incrementar o serial?
 
-O protocolo BIND9 utiliza o número de serial para controle de versionamento. Quando ocorre uma alteração no arquivo de zona do primário e o comando é executado, o envia uma notificação (*NOTIFY*) ao . Ao receber a notificação, o consulta o SOA do e compara o número do serial com o seu próprio. Se o número for **igual ou menor**, o interpreta que não há novidades e recusa a transferência (\*\*). Isso gera uma falha silenciosa de **inconsistência de resolução (split-brain)**, onde o responde com os dados novos e o continua respondendo com a versão antiga desatualizada.
+O protocolo BIND9 utiliza o número de serial para controle de versão. Quando ocorre uma alteração no arquivo de zona do primário e o comando `rndc reload` é executado, o `ns1` envia uma notificação (*NOTIFY*) ao `ns2`. Ao receber a notificação, o `ns2` consulta o SOA do `ns1` e compara o número do serial com o seu próprio. Se o número for **igual ou menor**, o `ns2` entende que não há novidades e não transfere a zona. Isso gera uma inconsistência de resolução (*split-brain*): o `ns1` responde com os dados novos e o `ns2` continua respondendo com a versão antiga.
 
 ## 6\. Problemas e Soluções
 
