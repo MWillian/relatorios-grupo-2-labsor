@@ -105,350 +105,350 @@ As capturas abaixo foram reaproveitadas das práticas das Aulas 09, 10 e 11 e ag
 
 #### Hostnames e `/etc/hosts`
 
-![Hostname do gateway](imagens/aula9/hostname-gw.png)
+![Hostname do gateway](imagens/aula9/hostname-gw.png)  
 *Figura 5.1.1: Hostname do `gw`.*
 
-![/etc/hosts do gateway](imagens/aula9/etc_hosts_gw.png)
+![/etc/hosts do gateway](imagens/aula9/etc_hosts_gw.png)  
 *Figura 5.1.2: `/etc/hosts` do `gw`.*
 
-![Hostname do ns1](imagens/aula9/hostname-ns1.png)
+![Hostname do ns1](imagens/aula9/hostname-ns1.png)  
 *Figura 5.1.3: Hostname do `ns1`.*
 
-![/etc/hosts do ns1](imagens/aula9/etc_hosts_ns1.png)
+![/etc/hosts do ns1](imagens/aula9/etc_hosts_ns1.png)  
 *Figura 5.1.4: `/etc/hosts` do `ns1`.*
 
-![Hostname do ns2](imagens/aula9/hostname-ns2.png)
+![Hostname do ns2](imagens/aula9/hostname-ns2.png)  
 *Figura 5.1.5: Hostname do `ns2`.*
 
-![/etc/hosts do ns2](imagens/aula9/etc_hosts_ns2.png)
+![/etc/hosts do ns2](imagens/aula9/etc_hosts_ns2.png)  
 *Figura 5.1.6: `/etc/hosts` do `ns2`.*
 
-![Hostname do www](imagens/aula9/hostname-www.png)
+![Hostname do www](imagens/aula9/hostname-www.png)  
 *Figura 5.1.7: Hostname do `www`.*
 
-![/etc/hosts do www](imagens/aula9/etc_hosts_www.png)
+![/etc/hosts do www](imagens/aula9/etc_hosts_www.png)  
 *Figura 5.1.8: `/etc/hosts` do `www`.*
 
-![Hostname do bd](imagens/aula9/hostname-db.png)
+![Hostname do bd](imagens/aula9/hostname-db.png)  
 *Figura 5.1.9: Hostname do `bd`.*
 
-![/etc/hosts do bd](imagens/aula9/etc_hosts_bd.png)
+![/etc/hosts do bd](imagens/aula9/etc_hosts_bd.png)  
 *Figura 5.1.10: `/etc/hosts` do `bd`.*
 
-![Hostname do servidor de arquivos](imagens/aula9/hostname-arquivos.png)
+![Hostname do servidor de arquivos](imagens/aula9/hostname-arquivos.png)  
 *Figura 5.1.11: Hostname do servidor `arquivos`.*
 
-![/etc/hosts do servidor de arquivos](imagens/aula9/etc_hosts_arquivos.png)
+![/etc/hosts do servidor de arquivos](imagens/aula9/etc_hosts_arquivos.png)  
 *Figura 5.1.12: `/etc/hosts` do servidor `arquivos`.*
 
-![Hostname do ldap](imagens/aula9/hostname-ldap.png)
+![Hostname do ldap](imagens/aula9/hostname-ldap.png)  
 *Figura 5.1.13: Hostname do `ldap`.*
 
-![/etc/hosts do ldap](imagens/aula9/etc_hosts_ldap.png)
+![/etc/hosts do ldap](imagens/aula9/etc_hosts_ldap.png)  
 *Figura 5.1.14: `/etc/hosts` do `ldap`.*
 
 #### Netplan
 
-![Netplan do gateway](imagens/aula9/netplan_gw.png)
+![Netplan do gateway](imagens/aula9/netplan_gw.png)  
 *Figura 5.1.15: Configuração de rede do `gw`.*
 
-![Netplan do ns1](imagens/aula9/netplan_ns1.png)
+![Netplan do ns1](imagens/aula9/netplan_ns1.png)  
 *Figura 5.1.16: Configuração de rede do `ns1`.*
 
-![Netplan do ns2](imagens/aula9/netplan_ns2.png)
+![Netplan do ns2](imagens/aula9/netplan_ns2.png)  
 *Figura 5.1.17: Configuração de rede do `ns2`.*
 
-![Netplan do www](imagens/aula9/netplan_www.png)
+![Netplan do www](imagens/aula9/netplan_www.png)  
 *Figura 5.1.18: Configuração de rede do `www`.*
 
-![Netplan do bd](imagens/aula9/netplan_bd.png)
+![Netplan do bd](imagens/aula9/netplan_bd.png)  
 *Figura 5.1.19: Configuração de rede do `bd`.*
 
-![Netplan do servidor de arquivos](imagens/aula9/netplan_arquivos.png)
+![Netplan do servidor de arquivos](imagens/aula9/netplan_arquivos.png)  
 *Figura 5.1.20: Configuração de rede do servidor `arquivos`.*
 
-![Netplan do ldap](imagens/aula9/netplan_ldap.png)
+![Netplan do ldap](imagens/aula9/netplan_ldap.png)  
 *Figura 5.1.21: Configuração de rede do `ldap`.*
 
 ### 5.2. DNS BIND9 — configuração e validação
 
-![Opções globais do BIND9](imagens/aula9/arquivo_named.conf.options_ns1.png)
+![Opções globais do BIND9](imagens/aula9/arquivo_named.conf.options_ns1.png)  
 *Figura 5.2.1: Opções globais do BIND9 no primário.*
 
-![Zonas do BIND9](imagens/aula9/arquivo_named.conf.local_ns1.png)
+![Zonas do BIND9](imagens/aula9/arquivo_named.conf.local_ns1.png)  
 *Figura 5.2.2: Declarações das zonas no `ns1`.*
 
-![Zona direta](imagens/aula9/arquivo_db.grupo2.png)
+![Zona direta](imagens/aula9/arquivo_db.grupo2.png)  
 *Figura 5.2.3: Arquivo da zona direta do Grupo 2.*
 
-![Zona reversa](imagens/aula9/arquivo_db.192.168.26.png)
+![Zona reversa](imagens/aula9/arquivo_db.192.168.26.png)  
 *Figura 5.2.4: Arquivo da zona reversa.*
 
-![Validação e inicialização do BIND9](imagens/aula9/validacao_inicializacao_named.png)
+![Validação e inicialização do BIND9](imagens/aula9/validacao_inicializacao_named.png)  
 *Figura 5.2.5: Validação da configuração e inicialização do serviço `named`.*
 
 ### 5.3. DNS — resolução, redundância e atualização das zonas
 
-![Consulta direta no ns1](imagens/aula9/comando_dig_para_www_no_ns1.png)
+![Consulta direta no ns1](imagens/aula9/comando_dig_para_www_no_ns1.png)  
 *Figura 5.3.1: Consulta direta do nome `www` no servidor primário.*
 
-![Consulta direta no ns2](imagens/aula9/comando_dig_short_www_no_ns2.png)
+![Consulta direta no ns2](imagens/aula9/comando_dig_short_www_no_ns2.png)  
 *Figura 5.3.2: Consulta ao servidor secundário.*
 
-![Resposta autoritativa consultada do ldap](imagens/aula9/comando_dig_do_ldap_para_www_aparecendo_flags.png)
+![Resposta autoritativa consultada do ldap](imagens/aula9/comando_dig_do_ldap_para_www_aparecendo_flags.png)  
 *Figura 5.3.3: Consulta com a flag autoritativa `aa`.*
 
-![Resolução por nome curto](imagens/aula9/comando_dig_short_ldap.png)
+![Resolução por nome curto](imagens/aula9/comando_dig_short_ldap.png)  
 *Figura 5.3.4: Resolução do nome curto `ldap`.*
 
-![Consulta reversa de ldap](imagens/aula9/coamndo_dig_pesquisa_reversa_ldap.png)
+![Consulta reversa de ldap](imagens/aula9/coamndo_dig_pesquisa_reversa_ldap.png)  
 *Figura 5.3.5: Resolução reversa do endereço do `ldap`.*
 
-![Sincronismo SOA](imagens/aula9/comando_dig_soa_resposta_identica_ns1_ns2.png)
+![Sincronismo SOA](imagens/aula9/comando_dig_soa_resposta_identica_ns1_ns2.png)  
 *Figura 5.3.6: Serial SOA correspondente entre `ns1` e `ns2`.*
 
-![Failover do DNS](imagens/aula9/comando_dig_com_named_do_ns1_desativado.png)
+![Failover do DNS](imagens/aula9/comando_dig_com_named_do_ns1_desativado.png)  
 *Figura 5.3.7: Consulta DNS durante a parada do `named` no primário.*
 
-![Consulta externa via encaminhadores](imagens/aula9/comando_dig_para_google_retornando_ip_externo.png)
+![Consulta externa via encaminhadores](imagens/aula9/comando_dig_para_google_retornando_ip_externo.png)  
 *Figura 5.3.8: Resolução de domínio externo por encaminhamento.*
 
-![Inclusão do registro de teste](imagens/aula9/adicionando_linha_teste_db.grupo2.png)
+![Inclusão do registro de teste](imagens/aula9/adicionando_linha_teste_db.grupo2.png)  
 *Figura 5.3.9: Alteração da zona direta e do serial SOA.*
 
-![Recarga da zona](imagens/aula9/teste_db_grupo_2_reiniciando_rndc.png)
+![Recarga da zona](imagens/aula9/teste_db_grupo_2_reiniciando_rndc.png)  
 *Figura 5.3.10: Validação e recarga da zona com `rndc`.*
 
-![Transferência da zona para ns2](imagens/aula9/teste_db_grupo_2_journal_ctl.png)
+![Transferência da zona para ns2](imagens/aula9/teste_db_grupo_2_journal_ctl.png)  
 *Figura 5.3.11: Log de notificação e transferência de zona no servidor secundário.*
 
-![Consulta do registro de teste](imagens/aula9/teste_db_grupo_2_dig_ldap_retornando_40.png)
+![Consulta do registro de teste](imagens/aula9/teste_db_grupo_2_dig_ldap_retornando_40.png)  
 *Figura 5.3.12: Consulta do registro temporário diretamente no `ns2`.*
 
-![Remoção do registro de teste](imagens/aula9/finalizacao_teste_db_novo_serial.png)
+![Remoção do registro de teste](imagens/aula9/finalizacao_teste_db_novo_serial.png)  
 *Figura 5.3.13: Remoção do registro temporário e incremento final do serial.*
 
 #### Conectividade e consultas entre VMs
 
-![Ping do bd para o gateway](imagens/aula9/ping_c_db_gw.png)
+![Ping do bd para o gateway](imagens/aula9/ping_c_db_gw.png)  
 *Figura 5.3.14: Conectividade por nome curto de `bd` para `gw`.*
 
-![Ping do www para ns1](imagens/aula9/ping_c_www_ns1.png)
+![Ping do www para ns1](imagens/aula9/ping_c_www_ns1.png)  
 *Figura 5.3.15: Conectividade de `www` para `ns1`.*
 
-![Ping do ldap para ns2](imagens/aula9/ping_c_ldap_ns2.png)
+![Ping do ldap para ns2](imagens/aula9/ping_c_ldap_ns2.png)  
 *Figura 5.3.16: Conectividade de `ldap` para `ns2`.*
 
-![Ping do servidor de arquivos para ldap](imagens/aula9/ping_c_arquivos_ldap.png)
+![Ping do servidor de arquivos para ldap](imagens/aula9/ping_c_arquivos_ldap.png)  
 *Figura 5.3.17: Conectividade do servidor `arquivos` para `ldap`.*
 
-![Consulta de bd para gateway](imagens/aula9/dig_db_gw.png)
+![Consulta de bd para gateway](imagens/aula9/dig_db_gw.png)  
 *Figura 5.3.18: Consulta DNS de `bd` para `gw`.*
 
-![Consulta de arquivos para ns1](imagens/aula9/dig_arquivos_ns1.png)
+![Consulta de arquivos para ns1](imagens/aula9/dig_arquivos_ns1.png)  
 *Figura 5.3.19: Consulta DNS de `arquivos` para `ns1`.*
 
-![Consulta de ldap para ns2](imagens/aula9/dig_ldap_ns2.png)
+![Consulta de ldap para ns2](imagens/aula9/dig_ldap_ns2.png)  
 *Figura 5.3.20: Consulta DNS de `ldap` para `ns2`.*
 
-![Consulta de ns2 para www](imagens/aula9/dig_ns2_www.png)
+![Consulta de ns2 para www](imagens/aula9/dig_ns2_www.png)  
 *Figura 5.3.21: Consulta DNS de `ns2` para `www`.*
 
-![Consulta de arquivos para bd](imagens/aula9/dig_arquivos_bd.png)
+![Consulta de arquivos para bd](imagens/aula9/dig_arquivos_bd.png)  
 *Figura 5.3.22: Consulta DNS de `arquivos` para `bd`.*
 
-![Consulta de ns1 para arquivos](imagens/aula9/dig_ns1_arquivos.png)
+![Consulta de ns1 para arquivos](imagens/aula9/dig_ns1_arquivos.png)  
 *Figura 5.3.23: Consulta DNS de `ns1` para `arquivos`.*
 
-![Consulta de ns1 para ldap](imagens/aula9/dig_ns1_ldap.png)
+![Consulta de ns1 para ldap](imagens/aula9/dig_ns1_ldap.png)  
 *Figura 5.3.24: Consulta DNS de `ns1` para `ldap`.*
 
-![Reversa de www para gateway](imagens/aula9/dig_reverso_www_gw.png)
+![Reversa de www para gateway](imagens/aula9/dig_reverso_www_gw.png)  
 *Figura 5.3.25: Consulta reversa do endereço do gateway.*
 
-![Reversa de bd para ns1](imagens/aula9/dig_reverso_bd_ns1.png)
+![Reversa de bd para ns1](imagens/aula9/dig_reverso_bd_ns1.png)  
 *Figura 5.3.26: Consulta reversa do endereço do `ns1`.*
 
-![Reversa de ldap para ns2](imagens/aula9/dig_short_ldap_ns2.png)
+![Reversa de ldap para ns2](imagens/aula9/dig_short_ldap_ns2.png)  
 *Figura 5.3.27: Consulta reversa do endereço do `ns2`.*
 
-![Reversa de ns1 para ldap](imagens/aula9/dig_short_ns1_ldap.png)
+![Reversa de ns1 para ldap](imagens/aula9/dig_short_ns1_ldap.png)  
 *Figura 5.3.28: Consulta reversa do endereço do `ldap`.*
 
 ### 5.4. OpenLDAP e login unificado — Aula 10
 
-![Configuração inicial do OpenLDAP](imagens/aula10/pergunta1_reconfiguracao_ldap.png)
+![Configuração inicial do OpenLDAP](imagens/aula10/pergunta1_reconfiguracao_ldap.png)  
 *Figura 5.4.1: Opção para configurar o serviço OpenLDAP.*
 
-![Domínio da base LDAP](imagens/aula10/pergunta2_reconfiguracao_ldap.png)
+![Domínio da base LDAP](imagens/aula10/pergunta2_reconfiguracao_ldap.png)  
 *Figura 5.4.2: Domínio DNS usado para a base do diretório.*
 
-![Organização LDAP](imagens/aula10/pergunta3_reconfiguracao_ldap.png)
+![Organização LDAP](imagens/aula10/pergunta3_reconfiguracao_ldap.png)  
 *Figura 5.4.3: Nome da organização do diretório.*
 
-![Definição da senha LDAP](imagens/aula10/pergunta4_reconfiguracao_ldap.png)
+![Definição da senha LDAP](imagens/aula10/pergunta4_reconfiguracao_ldap.png)  
 *Figura 5.4.4: Definição da senha administrativa; o valor não é exposto.*
 
-![Confirmação da senha LDAP](imagens/aula10/pergunta5_reconfiguracao_ldap.png)
+![Confirmação da senha LDAP](imagens/aula10/pergunta5_reconfiguracao_ldap.png)  
 *Figura 5.4.5: Confirmação da senha administrativa.*
 
-![Migração da base LDAP](imagens/aula10/pergunta6_reconfiguracao_ldap.png)
+![Migração da base LDAP](imagens/aula10/pergunta6_reconfiguracao_ldap.png)  
 *Figura 5.4.6: Migração da base anterior do diretório.*
 
-![Resultado da configuração LDAP](imagens/aula10/saída_reconfiguracao_ldap.png)
+![Resultado da configuração LDAP](imagens/aula10/saída_reconfiguracao_ldap.png)  
 *Figura 5.4.7: Saída da configuração do diretório.*
 
-![Inclusão de entradas no LDAP](imagens/aula10/comando_ldapadd.png)
+![Inclusão de entradas no LDAP](imagens/aula10/comando_ldapadd.png)  
 *Figura 5.4.8: Inclusão de usuários e grupos no diretório.*
 
-![Consulta geral ao LDAP](imagens/aula10/consulta_ldapsearch_geral.png)
+![Consulta geral ao LDAP](imagens/aula10/consulta_ldapsearch_geral.png)  
 *Figura 5.4.9: Consulta geral às entradas LDAP.*
 
-![Consulta da conta Matheus](imagens/aula10/consulta_teste_conta_matheus.nascimento.png)
+![Consulta da conta Matheus](imagens/aula10/consulta_teste_conta_matheus.nascimento.png)  
 *Figura 5.4.10: Consulta dos atributos da conta `matheus.nascimento`.*
 
-![Consulta de contas POSIX](imagens/aula10/consulta1_ldapsearch_contas_posix.png)
+![Consulta de contas POSIX](imagens/aula10/consulta1_ldapsearch_contas_posix.png)  
 *Figura 5.4.11: Consulta dos usuários POSIX.*
 
-![Consulta de membros do grupo LDAP](imagens/aula10/consulta2_ldapsearch_membros_grupo.png)
+![Consulta de membros do grupo LDAP](imagens/aula10/consulta2_ldapsearch_membros_grupo.png)  
 *Figura 5.4.12: Membros do grupo `lsor-g2`.*
 
-![Autenticação e listagem LDAP](imagens/aula10/saida_lista_ldap_e_ldapwhoami.png)
+![Autenticação e listagem LDAP](imagens/aula10/saida_lista_ldap_e_ldapwhoami.png)   
 *Figura 5.4.13: Listagem de contas e autenticação LDAP.*
 
-![Autenticação LDAP de José Duda](imagens/aula10/consulta_usuario_jose_duda_ldapwhoami.png)
+![Autenticação LDAP de José Duda](imagens/aula10/consulta_usuario_jose_duda_ldapwhoami.png)  
 *Figura 5.4.14: Autenticação de `jose.duda` por `ldapwhoami`.*
 
-![Cadastro de usuário adicional](imagens/aula10/saida_cadastro_novo_usuario.png)
+![Cadastro de usuário adicional](imagens/aula10/saida_cadastro_novo_usuario.png)  
 *Figura 5.4.15: Saída do cadastro de uma conta adicional.*
 
-![LDIF de alteração do grupo](imagens/aula10/conteudo_arquivo_adicionar_membro_cicrano.png)
+![LDIF de alteração do grupo](imagens/aula10/conteudo_arquivo_adicionar_membro_cicrano.png)  
 *Figura 5.4.16: LDIF para adicionar um membro ao grupo.*
 
-![Resultado de ldapmodify](imagens/aula10/saida_ldapmodify_usuario_cicrano.png)
+![Resultado de ldapmodify](imagens/aula10/saida_ldapmodify_usuario_cicrano.png)  
 *Figura 5.4.17: Alteração de membro do grupo por `ldapmodify`.*
 
-![Consulta da conta adicional](imagens/aula10/consulta_ldapsearch_exibindo_usuario_cicrano.png)
+![Consulta da conta adicional](imagens/aula10/consulta_ldapsearch_exibindo_usuario_cicrano.png)  
 *Figura 5.4.18: Consulta que confirma a conta adicional.*
 
-![Remoção de conta local](imagens/aula10/remocao_usuario_local.png)
+![Remoção de conta local](imagens/aula10/remocao_usuario_local.png)  
 *Figura 5.4.19: Remoção de contas locais dos integrantes.*
 
-![Verificação de contas no gateway](imagens/aula10/saida_remocao_usuarios_locais_gw.png)
+![Verificação de contas no gateway](imagens/aula10/saida_remocao_usuarios_locais_gw.png)  
 *Figura 5.4.20: Verificação das contas remanescentes no `gw`.*
 
 #### SSSD, SSH e permissões
 
-![Configuração do SSSD no www](imagens/aula10/conteudo_arquivo_sssd.conf_vm_www.png)
+![Configuração do SSSD no www](imagens/aula10/conteudo_arquivo_sssd.conf_vm_www.png)  
 *Figura 5.4.19: Configuração `sssd.conf` no servidor web.*
 
-![Reinicialização do SSSD](imagens/aula10/comandos_reinicializacao_sssd.png)
+![Reinicialização do SSSD](imagens/aula10/comandos_reinicializacao_sssd.png)  
 *Figura 5.4.20: Reinicialização do SSSD após configuração.*
 
-![Regra sudo do grupo LDAP](imagens/aula10/comando_mudanca_permissao_lsor-g2.png)
+![Regra sudo do grupo LDAP](imagens/aula10/comando_mudanca_permissao_lsor-g2.png)  
 *Figura 5.4.21: Regra de `sudo` para `lsor-g2`.*
 
-![Autenticação por senha no SSH](imagens/aula10/comando_ativacao_autenticacao_por_senha.png)
+![Autenticação por senha no SSH](imagens/aula10/comando_ativacao_autenticacao_por_senha.png)  
 *Figura 5.4.22: Habilitação e validação da autenticação por senha no SSH.*
 
-![Verificações SSSD no ns1](imagens/aula10/prints_exigencias_vm_ns1.png)
+![Verificações SSSD no ns1](imagens/aula10/prints_exigencias_vm_ns1.png)  
 *Figura 5.4.23: Verificações de identidade no `ns1`.*
 
-![Verificações SSSD no www](imagens/aula10/prints_exigencias_vm_www.png)
+![Verificações SSSD no www](imagens/aula10/prints_exigencias_vm_www.png)  
 *Figura 5.4.24: Verificações de identidade no `www`.*
 
-![Verificações SSSD no servidor de arquivos](imagens/aula10/prints_exigencias_vm_arquivos.png)
+![Verificações SSSD no servidor de arquivos](imagens/aula10/prints_exigencias_vm_arquivos.png)  
 *Figura 5.4.25: SSSD, regra de `sudo` e consultas no servidor `arquivos`.*
 
-![Login SSH no www](imagens/aula10/acesso_ssh_vm_www_usuario_matheus.png)
+![Login SSH no www](imagens/aula10/acesso_ssh_vm_www_usuario_matheus.png)  
 *Figura 5.4.26: Login LDAP de `matheus.nascimento` no `www`.*
 
-![Login SSH no bd](imagens/aula10/acesso_vm_bd_usuario_jose_duda.png)
+![Login SSH no bd](imagens/aula10/acesso_vm_bd_usuario_jose_duda.png)  
 *Figura 5.4.27: Login LDAP de `jose.duda` no `bd`.*
 
-![Restrição de shell para novato](imagens/aula10/tentativa_login_usuario_novato_negado.png)
+![Restrição de shell para novato](imagens/aula10/tentativa_login_usuario_novato_negado.png)  
 *Figura 5.4.28: A conta `novato` não recebe uma sessão interativa.*
 
-![Alteração de senha LDAP](imagens/aula10/print_exigencia_troca_de_senha_ldap.png)
+![Alteração de senha LDAP](imagens/aula10/print_exigencia_troca_de_senha_ldap.png)  
 *Figura 5.4.29: Alteração de senha com `ldappasswd`; a senha não é exibida.*
 
-![Login no www após troca de senha](imagens/aula10/acesso_ssh_apos_mudanca_de_senha.png)
+![Login no www após troca de senha](imagens/aula10/acesso_ssh_apos_mudanca_de_senha.png)  
 *Figura 5.4.30: Teste de autenticação no `www` após a troca de senha.*
 
-![Login no arquivos após troca de senha](imagens/aula10/acesso_ssh_apos_mudanca_de_senha_2.png)
+![Login no arquivos após troca de senha](imagens/aula10/acesso_ssh_apos_mudanca_de_senha_2.png)  
 *Figura 5.4.31: Teste de autenticação no `arquivos` com a senha atualizada.*
 
-![Verificação de sessão e sudo](imagens/aula10/deslogando_da_vm.png)
+![Verificação de sessão e sudo](imagens/aula10/deslogando_da_vm.png)  
 *Figura 5.4.32: Verificação de identidade e permissões de `sudo`.*
 
 ### 5.5. Samba — configuração e testes
 
-![Criação da conta local visitante](imagens/aula10/criacao_de_usuario_visitante_para_samba_sem_login_unificado.png)
+![Criação da conta local visitante](imagens/aula10/criacao_de_usuario_visitante_para_samba_sem_login_unificado.png)  
 *Figura 5.5.1: Conta local `visitante` e diretório inicial.*
 
-![Cadastro de visitante no Samba](imagens/aula10/adicao_de_usuario_visitante_no_samba_sem_login_unificado.png)
+![Cadastro de visitante no Samba](imagens/aula10/adicao_de_usuario_visitante_no_samba_sem_login_unificado.png)  
 *Figura 5.5.2: Inclusão da conta no banco de senhas do Samba.*
 
-![smb.conf sem login unificado](imagens/aula10/conteudo_arquivo_smb.conf_sem_login_unificado.png)
+![smb.conf sem login unificado](imagens/aula10/conteudo_arquivo_smb.conf_sem_login_unificado.png)  
 *Figura 5.5.3: Configuração inicial do compartilhamento local.*
 
-![Validação inicial do Samba](imagens/aula10/comando_testparm_sem_erros_sem_login_unificado.png)
-*Figura 5.5.4: Validação de sintaxe com `testparm`.*
+![Validação inicial do Samba](imagens/aula10/comando_testparm_sem_erros_sem_login_unificado.png)  
+*Figura 5.5.4: Validação de sintaxe com `testparm`.* 
 
-![Teste do Samba com visitante](imagens/aula10/teste_samba_vm_bd_sem_login_unificado.png)
+![Teste do Samba com visitante](imagens/aula10/teste_samba_vm_bd_sem_login_unificado.png)  
 *Figura 5.5.5: Acesso ao compartilhamento local e teste da conta `visitante`.*
 
-![Criação das pastas Samba do projeto](imagens/aula10/criacao_pastas_login_unificado.png)
+![Criação das pastas Samba do projeto](imagens/aula10/criacao_pastas_login_unificado.png)  
 *Figura 5.5.6: Criação e permissões das pastas de compartilhamento.*
 
-![smb.conf com login unificado](imagens/aula10/arquivo_smb.conf_login_unificado.png)
+![smb.conf com login unificado](imagens/aula10/arquivo_smb.conf_login_unificado.png)  
 *Figura 5.5.7: Compartilhamentos finais `publico` e `grupo2`.*
 
-![Cadastro de contas no Samba e testparm](imagens/aula10/cadastro_integrantes_smb_e_testparm.png)
+![Cadastro de contas no Samba e testparm](imagens/aula10/cadastro_integrantes_smb_e_testparm.png)  
 *Figura 5.5.8: Cadastro das contas dos integrantes e validação da configuração.*
 
-![Testes Samba com login unificado](imagens/aula10/testes_vm_bd_samba_login_unificado.png)
+![Testes Samba com login unificado](imagens/aula10/testes_vm_bd_samba_login_unificado.png)  
 *Figura 5.5.9: Evidência dos testes do Samba com as contas do projeto.*
 
 ### 5.6. MariaDB, aplicação web, LDAP e SFTP — Aula 11
 
-![bind-address do MariaDB](imagens/aula11/conteudo_arquivo_50-cnf.png)
+![bind-address do MariaDB](imagens/aula11/conteudo_arquivo_50-cnf.png)  
 *Figura 5.6.1: Endereço de escuta do MariaDB no `bd`.*
 
-![Conexão do www ao MariaDB](imagens/aula11/teste_de_rede_ate_o_banco.png)
+![Conexão do www ao MariaDB](imagens/aula11/teste_de_rede_ate_o_banco.png)  
 *Figura 5.6.2: Consulta ao banco a partir do servidor web.*
 
-![Usuário siteapp e porta MariaDB](imagens/aula11/saida_consulta_mysqluser.png)
+![Usuário siteapp e porta MariaDB](imagens/aula11/saida_consulta_mysqluser.png)  
 *Figura 5.6.3: MariaDB escutando na rede e usuário `siteapp` associado ao IP do `www`.*
 
-![Envio do site por SFTP](imagens/aula11/movendo_arquivos_via_sftp.png)
+![Envio do site por SFTP](imagens/aula11/movendo_arquivos_via_sftp.png)  
 *Figura 5.6.4: Envio do site e do arquivo do *virtual host* ao `www`.*
 
-![Configuração da aplicação](imagens/aula11/arquivos_config.php.png)
+![Configuração da aplicação](imagens/aula11/arquivos_config.php.png)  
 *Figura 5.6.5: `config.php`; o valor da senha está oculto.*
 
-![Permissões da aplicação](imagens/aula11/configuracao_do_config.php_e_mudanca_de_permissao.png)
+![Permissões da aplicação](imagens/aula11/configuracao_do_config.php_e_mudanca_de_permissao.png)  
 *Figura 5.6.6: Configuração da aplicação e permissões dos arquivos.*
 
-![Configuração do virtual host](imagens/aula11/saida_virtual_host.png)
+![Configuração do virtual host](imagens/aula11/saida_virtual_host.png)  
 *Figura 5.6.7: *Virtual host* e autenticação LDAP da área `/admin`.*
 
-![Virtual host ativo](imagens/aula11/saida_comando_apache2ctl-s.png)
+![Virtual host ativo](imagens/aula11/saida_comando_apache2ctl-s.png)  
 *Figura 5.6.8: Saída de `apache2ctl -S`.*
 
-![Testes HTTP da aplicação](imagens/aula11/testes_da_aplicacao.png)
+![Testes HTTP da aplicação](imagens/aula11/testes_da_aplicacao.png)  
 *Figura 5.6.9: Resposta da aplicação, autenticação LDAP em `/admin` e tentativa não autorizada.*
 
-![Dados cadastrados no MariaDB](imagens/aula11/consulta_banco_mariadb_aluno.png)
+![Dados cadastrados no MariaDB](imagens/aula11/consulta_banco_mariadb_aluno.png)  
 *Figura 5.6.10: Consulta às tabelas de integrantes e máquinas no banco.*
 
-![Configuração do SFTP restrito](imagens/aula11/conteudo_arquivo_sshd_config.png)
+![Configuração do SFTP restrito](imagens/aula11/conteudo_arquivo_sshd_config.png)  
 *Figura 5.6.11: Regra `Match Group sftpusers` no SSH.*
 
-![Permissões do chroot de novato](imagens/aula11/comandos_alteracao_permissao_novato_sshd.png)
+![Permissões do chroot de novato](imagens/aula11/comandos_alteracao_permissao_novato_sshd.png)  
 *Figura 5.6.12: Criação da pasta restrita e validação/reinicialização do SSH.*
 
-![Teste SFTP de novato](imagens/aula11/teste_vm_notavo_sftp.png)
+![Teste SFTP de novato](imagens/aula11/teste_vm_notavo_sftp.png)  
 *Figura 5.6.13: Conexão SFTP e bloqueio de sessão SSH interativa para `novato`.*
 
 ---
