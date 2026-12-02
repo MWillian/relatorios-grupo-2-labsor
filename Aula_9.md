@@ -279,7 +279,11 @@ sudo systemctl restart named
 
 #### Step 1: Instalação e Opções Globais
 
-Após instalar o `bind9`, configurou-se o `/etc/bind/named.conf.options` com o mesmo conteúdo do primário.
+Após instalar o `bind9`, configurou-se o `/etc/bind/named.conf.options` com as mesmas ACLs e opções de encaminhamento do primário. O arquivo `/etc/bind/named.conf.local` declara as duas zonas como secundárias, usando o `ns1` (`192.168.26.34`) como servidor primário.
+
+![Arquivos named.conf.options e named.conf.local no ns2](imagens/aula9/named.conf.option_e_.local_do_ns2.png)
+
+*Figura 4.4.1: Configuração das opções globais e das zonas secundárias no `ns2`.*
 
 #### Step 2: Declaração das Zonas Secundárias (`/etc/bind/named.conf.local`)
 
@@ -348,6 +352,12 @@ Verificação do serial da zona nos dois servidores DNS, confirmando a paridade.
 
 ![Comparação SOA entre ns1 e ns2](imagens/aula9/comando_dig_soa_resposta_identica_ns1_ns2.png) *Figura 5.6: Resposta idêntica do registro SOA no ns1 e ns2 exibindo o serial 2026112601.*
 
+Na verificação final, depois da remoção do registro temporário, ambos os servidores responderam com o serial `2026112603`. As consultas também confirmaram a resolução direta nos dois servidores e a resolução reversa:
+
+![Testes dig nos DNS primário e secundário](imagens/aula9/testes_dig_resolucao_nomes.png)
+
+*Figura 5.6.1: Respostas de `ns1` e `ns2` para o registro A, consulta PTR e serial SOA final `2026112603`.*
+
 ### 5.7\. Teste de Tolerância a Falhas / Failover (Parada do `ns1`)
 
 Suspensão do serviço BIND9 no `ns1` (`sudo systemctl stop named`) e realização de consulta no cliente.
@@ -359,6 +369,12 @@ Suspensão do serviço BIND9 no `ns1` (`sudo systemctl stop named`) e realizaç�
 Teste de consulta para domínio externo (`google.com`).
 
 ![Resolução para Google via forwarders](imagens/aula9/comando_dig_para_google_retornando_ip_externo.png) *Figura 5.8: Consulta dig +short google.com retornando o IP público obtido via encaminhadores.*
+
+Na consulta sem servidor explícito, `dig +short ifal.edu.br` retornou `190.15.108.53`. Já a consulta direta ao primário, `dig @192.168.26.34 +short ifal.edu.br`, expirou; portanto, o resultado pelo resolvedor padrão foi registrado, mas a resposta direta do `ns1` para esse domínio ainda precisa ser diagnosticada.
+
+![Consulta de ifal.edu.br pelo resolvedor padrão](imagens/aula9/dig_para_ifal.edu.br.png)
+
+*Figura 5.8.1: Consulta `dig +short ifal.edu.br`, com resposta `190.15.108.53`.*
 
 ---
 
@@ -383,6 +399,12 @@ Execução de `named-checkzone` e `rndc reload` no servidor `ns1`.
 Inspeção do log do sistema no servidor `ns2`, comprovando o recebimento da notificação e a transferência da nova zona.
 
 ![Logs de transferência no ns2](imagens/aula9/teste_db_grupo_2_journal_ctl.png) *Figura 5.11: Leitura do journalctl no ns2 exibindo a notificação do ns1 e o recebimento da nova zona com serial 2026112602.*
+
+O registro adicional do journal mostra as transferências das zonas direta e reversa e as atualizações seguintes, incluindo o serial final `2026112603` após a remoção do host temporário.
+
+![Log de transferências DNS no ns2](imagens/aula9/journalctl_named_do_ns2.png)
+
+*Figura 5.11.1: Saída de `journalctl` no `ns2`, com notificações e transferências concluídas com sucesso.*
 
 #### Step 4: Consulta do Registro no DNS Secundário
 
@@ -457,9 +479,11 @@ O protocolo BIND9 utiliza o número de serial para controle de versão. Quando o
   * *Problema:* Ao tentar adicionar uma rota `default via 192.168.26.33` na interface interna `ens192`, o Netplan gerou um aviso de conflito de rotas (*Problem encountered while validating default route consistency*) devido à rota padrão já existente na interface DHCP de gerenciamento `ens160`.
   * *Solução:* Mantiveram-se apenas as definições de `addresses` e `nameservers` na `ens192`, evitando duplicar a rota padrão durante a fase de desenvolvimento e preservando a estabilidade da conexão SSH via VPN.
 2. **Comando `dig +short ldap` sem Retorno de Resposta:**
-
   * *Problema:* A execução direta de `dig +short ldap` não retornava o IP do host `ldap`.
   * *Solução:* Compreendeu-se que o utilitário `dig` não aplica a diretiva `search` do sistema operacional por padrão. Ao utilizar o parâmetro `dig +search +short ldap` ou o comando `nslookup ldap`, o sufixo `grupo2.bsi-26-2.maceio.lab` foi anexado automaticamente, retornando o IP `192.168.26.39`.
+3. **Consulta externa direta ao `ns1` expira:**
+   * *Problema:* `dig @192.168.26.34 +short ifal.edu.br` expirou, embora `dig +short ifal.edu.br` tenha retornado `190.15.108.53`.
+   * *Ação pendente:* Verificar a conectividade do `ns1` com os encaminhadores e os logs do BIND; repetir a consulta direta depois do diagnóstico. A resposta pelo resolvedor padrão, sozinha, não comprova que o `ns1` respondeu.
 
 ---
 
@@ -467,4 +491,4 @@ O protocolo BIND9 utiliza o número de serial para controle de versão. Quando o
 
 A realização desta prática permitiu consolidar a implantação de uma infraestrutura corporativa de DNS utilizando o BIND9 em ambiente Linux Ubuntu Server.
 
-Foi possível comprovar a eficácia da arquitetura com redundância (DNS primário no `ns1` e secundário no `ns2`), validando a sincronização automática de zonas via protocolo AXFR e o mecanismo de failover. O ambiente do **Grupo 2** encontra-se totalmente preparado para as próximas etapas do projeto final, permitindo que os serviços de diretório (OpenLDAP), compartilhamento de arquivos (Samba) e aplicação web (Apache/MariaDB) se comuniquem exclusivamente através de resolução de nomes autoritativa.
+Foi possível validar a resolução interna, a redundância entre o DNS primário (`ns1`) e o secundário (`ns2`), a sincronização de zonas via AXFR e o mecanismo de failover. A resolução externa pelo resolvedor padrão retornou um endereço para `ifal.edu.br`, mas a consulta direta ao `ns1` expirou; portanto, o encaminhamento externo pelo primário permanece pendente de diagnóstico antes de considerar toda a configuração concluída.

@@ -82,6 +82,97 @@ Após a configuração, foi conferida a árvore do diretório e a autenticação
 
 Foram criadas as unidades organizacionais `ou=usuarios` e `ou=grupos`, o grupo `lsor-g2` para os integrantes e as contas POSIX usadas no projeto. Também foi criado o grupo `sftpusers` e a conta de teste `novato`. As senhas foram armazenadas no LDAP como hashes; os valores secretos não são incluídos no relatório.
 
+Conteúdo de `grupo2.ldif` com todas as linhas `userPassword` omitidas:
+
+```ldif
+dn: ou=usuarios,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: organizationalUnit
+ou: usuarios
+
+dn: ou=grupos,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: organizationalUnit
+ou: grupos
+
+dn: cn=lsor-g2,ou=grupos,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: posixGroup
+cn: lsor-g2
+gidNumber: 10000
+memberUid: matheus.nascimento
+memberUid: jose.duda
+memberUid: mateus.santos
+memberUid: daniel.costa
+
+dn: cn=sftpusers,ou=grupos,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: posixGroup
+cn: sftpusers
+gidNumber: 10001
+memberUid: novato
+
+dn: uid=matheus.nascimento,ou=usuarios,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: matheus.nascimento
+cn: Matheus Nascimento
+sn: Nascimento
+mail: matheus.nascimento@grupo2.bsi-26-2.maceio.lab
+uidNumber: 10001
+gidNumber: 10000
+homeDirectory: /home/matheus.nascimento
+loginShell: /bin/bash
+
+dn: uid=jose.duda,ou=usuarios,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: jose.duda
+cn: Jose Duda
+sn: Duda
+mail: jose.duda@grupo2.bsi-26-2.maceio.lab
+uidNumber: 10002
+gidNumber: 10000
+homeDirectory: /home/jose.duda
+loginShell: /bin/bash
+
+dn: uid=mateus.santos,ou=usuarios,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: mateus.santos
+cn: Mateus Santos
+sn: Santos
+mail: mateus.santos@grupo2.bsi-26-2.maceio.lab
+uidNumber: 10003
+gidNumber: 10000
+homeDirectory: /home/mateus.santos
+loginShell: /bin/bash
+
+dn: uid=daniel.costa,ou=usuarios,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: daniel.costa
+cn: Daniel Costa
+sn: Costa
+mail: daniel.costa@grupo2.bsi-26-2.maceio.lab
+uidNumber: 10004
+gidNumber: 10000
+homeDirectory: /home/daniel.costa
+loginShell: /bin/bash
+
+dn: uid=novato,ou=usuarios,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: novato
+cn: Usuario Novato
+sn: Novato
+uidNumber: 10100
+gidNumber: 10001
+homeDirectory: /home/novato
+loginShell: /usr/sbin/nologin
+```
+
 ![Inclusão inicial das entradas LDAP](imagens/aula10/comando_ldapadd.png)
 
 *Figura 4.2.1: Inclusão das entradas do grupo e dos usuários no diretório.*
@@ -204,6 +295,10 @@ As contas dos integrantes e a conta de teste foram cadastradas no banco de senha
 
 *Figura 4.5.7: Cadastro das contas dos integrantes e validação da configuração final com `testparm`.*
 
+![Saída de testparm e listagem de usuários Samba](imagens/aula10/testparm_e_pdbedit.png)
+
+*Figura 4.5.8: Configuração efetiva verificada com `testparm -s` e contas cadastradas exibidas por `pdbedit -L`.*
+
 ---
 
 ## 5. Testes e evidências de funcionamento
@@ -273,6 +368,12 @@ Na etapa integrada ao LDAP, os testes verificaram o acesso de leitura ao compart
 ![Validação final dos compartilhamentos Samba](imagens/aula10/testes_vm_bd_samba_login_unificado.png)
 
 *Figura 5.11: Verificação dos compartilhamentos Samba com as permissões baseadas no grupo `lsor-g2`.*
+
+Os testes também foram executados diretamente no servidor `arquivos`: o compartilhamento `publico` foi listado sem autenticação, o integrante `matheus.nascimento` acessou `grupo2` e a conta `novato`, que não pertence ao grupo autorizado, recebeu `NT_STATUS_ACCESS_DENIED`. Isso contrasta com a etapa inicial, em que `visitante` era uma conta local do servidor de arquivos e não uma identidade unificada disponível nas demais VMs.
+
+![Testes smbclient no servidor de arquivos](imagens/aula10/testes_dmbclient_vm_arquivos.png)
+
+*Figura 5.12: Listagem dos compartilhamentos e testes de acesso ao `publico` e ao `grupo2` com usuário autorizado e não autorizado.*
 
 ---
 

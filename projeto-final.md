@@ -87,7 +87,7 @@ Os diretórios do grupo receberam permissões compatíveis com o bit setgid para
 
 ### 4.4. Banco de dados e aplicação web
 
-Na VM `bd`, o MariaDB foi configurado para escutar em `192.168.26.37`. O banco da aplicação é `projeto`; o usuário `siteapp` está associado ao endereço do servidor web (`192.168.26.36`). Na VM `www`, foram instalados Apache, PHP e o driver MariaDB para PHP.
+Na VM `bd`, a execução de `mariadb-secure-installation` removeu usuários anônimos, o banco de teste e o acesso remoto de `root`. O arquivo `criar-banco.sql` criou o banco `projeto`, as tabelas `grupo`, `aluno` e `host` e o usuário `siteapp`, com acesso somente a partir do servidor web (`192.168.26.36`) e apenas às operações necessárias. A senha de exemplo do arquivo deve ser substituída antes da execução. O MariaDB foi configurado para escutar em `192.168.26.37`. Na VM `www`, foram instalados Apache, PHP e o driver MariaDB para PHP. As saídas e o conteúdo do script estão documentados na [seção 4.1 do relatório da Aula 11](Aula_11.md#41-configuração-do-mariadb-na-vm-bd).
 
 O site foi enviado da VM `bd` para o `www` por SFTP com a conta LDAP `matheus.nascimento`. O *virtual host* `www.grupo2.bsi-26-2.maceio.lab` publica somente a pasta `public/`; a configuração da aplicação fica em `app/config.php`, fora da área pública. O caminho `/admin` usa autenticação LDAP e exige associação ao grupo `lsor-g2`.
 
@@ -451,6 +451,14 @@ As capturas abaixo foram reaproveitadas das práticas das Aulas 09, 10 e 11 e ag
 ![Teste SFTP de novato](imagens/aula11/teste_vm_notavo_sftp.png)  
 *Figura 5.6.13: Conexão SFTP e bloqueio de sessão SSH interativa para `novato`.*
 
+![Teste SFTP e confinamento de novato](imagens/aula11/teste-sftp-novato.png)
+
+*Figura 5.6.14: A partir do `bd`, sessão SFTP iniciada na raiz confinada, listagem de `arquivos`, envio de arquivo e tentativa de acesso a `/etc`.*
+
+![Arquivo enviado por novato no www](imagens/aula11/arquivo_novato_em_www.png)
+
+*Figura 5.6.15: Confirmação no `www` do arquivo recebido em `/srv/sftp/novato/arquivos`, com proprietário `novato` e grupo `sftpusers`.*
+
 ---
 
 ## 6. Problemas e soluções
@@ -464,8 +472,8 @@ As capturas abaixo foram reaproveitadas das práticas das Aulas 09, 10 e 11 e ag
 3. **Contas locais com o mesmo login das contas LDAP.**  
    Contas locais podiam prevalecer sobre a identidade fornecida pelo SSSD. Foram removidas as contas locais dos integrantes, mantendo `administrador` como conta de contingência.
 
-4. **Comando SFTP agrupado como uma única instrução.**  
-   Na captura de `novato`, `ls; cd /etc` foi interpretado como comando inválido pelo cliente SFTP. Os comandos devem ser executados separadamente no prompt do SFTP.
+4. **Comando SFTP agrupado como uma única instrução na captura inicial.**
+   Na captura inicial, `ls; cd /etc` foi interpretado como comando inválido pelo cliente SFTP. A verificação posterior executou os comandos separadamente, mostrou a raiz confinada, permitiu o envio para `arquivos` e confirmou no `www` o arquivo dentro de `/srv/sftp/novato`. A tentativa de acessar `/etc` retornou que o caminho não existe no ambiente restrito.
 
 5. **Conexão MariaDB de uma origem diferente do `www` não comprovada.**  
    A aplicação consultou o banco a partir do `www`, mas a tentativa a partir de `bd` terminou com `Can't connect to server on 'bd' (115)`, e não com uma resposta de autorização negada. É necessário verificar a rede/firewall e repetir o teste de outra origem antes de concluir que o controle por IP foi validado.
