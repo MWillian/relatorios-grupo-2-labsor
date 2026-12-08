@@ -4,7 +4,7 @@
 
 Complementam os módulos [4](../tutorial/04-login-unificado-sssd.md), [5](../tutorial/05-samba.md), [6](../tutorial/06-banco-de-dados-e-web.md) e [7](../tutorial/07-sftp-restrito.md).
 
-> ⚠️ **CONFERIR:** estes arquivos seguem o roteiro da disciplina com os valores do Grupo 2 (`grupo2`, `lsor-g2`). Confira com as capturas das VMs e corrija qualquer diferença.
+> ⚠️ **CONFERIR:** estes arquivos seguem o roteiro da disciplina com os valores do Grupo 2 (`grupo2`, `lsor-g2`). Confira com as capturas das VMs e corrija qualquer diferença. ✅
 
 ## E1. `/etc/sssd/sssd.conf`
 
@@ -29,13 +29,16 @@ ldap_id_use_start_tls = false
 ## E1.1. `/etc/sudoers.d/lsor-g2` e SSH por senha
 
 ```text
-%lsor-g2 ALL=(ALL:ALL) ALL
+echo '%lsor-g2 ALL=(ALL:ALL) ALL' | sudo tee /etc/sudoers.d/lsor-g2
+sudo chmod 440 /etc/sudoers.d/lsor-g2
+sudo visudo -c
 ```
 
 `/etc/ssh/sshd_config.d/50-senha.conf`:
 
 ```text
-PasswordAuthentication yes
+echo 'PasswordAuthentication yes' | sudo tee /etc/ssh/sshd_config.d/50-senha.conf
+sudo sshd -t && sudo systemctl restart ssh
 ```
 
 ## E2. `/etc/samba/smb.conf`
@@ -63,26 +66,26 @@ PasswordAuthentication yes
 
 ```ini
 [global]
-   workgroup = LSOR
-   server string = Arquivos do Grupo 2
-   server role = standalone server
-   map to guest = Bad User
    log file = /var/log/samba/log.%m
+   map to guest = Bad User
    max log size = 1000
+   server role = standalone server
+   server string = Arquivos do Grupo 2
+   workgroup = LSOR
+   idmap config * : backend = tdb   
 
 [publico]
-   path = /srv/arquivos/publico
-   read only = yes
    guest ok = yes
+   path = /srv/arquivos/publico
    write list = @lsor-g2
 
 [grupo2]
-   path = /srv/arquivos/grupo2
-   valid users = @lsor-g2
-   read only = no
-   force group = lsor-g2
    create mask = 0660
    directory mask = 2770
+   force group = lsor-g2
+   path = /srv/arquivos/grupo2
+   read only = no
+   valid users = @lsor-g2 
 ```
 
 ## E3. Virtual host do Apache
