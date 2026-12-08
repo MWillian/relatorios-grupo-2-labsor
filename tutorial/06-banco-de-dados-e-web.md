@@ -281,15 +281,14 @@ sudo chgrp www-data app/config.php && sudo chmod 640 app/config.php
 
 | Comando | Significado |
 |:--|:--|
-| `cp -r ... /var/www/` | Copia o site para a pasta padrão de sites do Apache |
-| `cp app/config.exemplo.php app/config.php` | Cria o arquivo de configuração a partir do modelo |
-| `nano app/config.php` | Edição: servidor do banco (`bd.grupo2...`), usuário `siteapp` e a senha (**não publicada**) |
-| `chown -R root:lsor-g2 .` | Dono `root`, grupo `lsor-g2`: **qualquer integrante** pode atualizar o site por SFTP |
-| `find . -type d -exec chmod 2775 {} +` | **Pastas** com permissão `2775` (com setgid, mantendo o grupo `lsor-g2`) |
-| `find . -type f -exec chmod 664 {} +` | **Arquivos** com `664` |
-| `chgrp www-data` + `chmod 640` no `config.php` | **Só o Apache** (`www-data`) lê a senha do banco; os integrantes não |
+| `sudo cp -r ... /var/www/` | Copia o site para a pasta padrão de sites do Apache |
+| `sudo cp app/config.exemplo.php app/config.php` | Cria o arquivo de configuração a partir do modelo |
+| `sudo nano app/config.php` | Edição: servidor do banco (`bd.grupo2...`), usuário `siteapp` e a senha (**não publicada**) |
+| `sudo chown -R root:lsor-g2 .` | Dono `root`, grupo `lsor-g2`: **qualquer integrante** pode atualizar o site por SFTP |
+| `sudo find . -type d -exec chmod 2775 {} +` | **Pastas** com permissão `2775` (com setgid, mantendo o grupo `lsor-g2`) |
+| `sudo find . -type f -exec chmod 664 {} +` | **Arquivos** com `664` |
+| `sudo chgrp www-data` + `chmod 640` no `config.php` | **Só o Apache** (`www-data`) lê a senha do banco; os integrantes não |
 
-> ⚠️ **CONFERIR:** os modos exatos de permissão acima seguem o roteiro da disciplina. Confirmar com `ls -l /var/www/www.grupo2.bsi-26-2.maceio.lab /var/www/www.grupo2.bsi-26-2.maceio.lab/app` e, se diferirem, ajustar o texto à captura.
 
 **Estrutura do site**
 
