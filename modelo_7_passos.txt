@@ -1,0 +1,7 @@
+1. Identificação: Nome completo, matrícula, turma, data e título da prática.
+2. Objetivo: Explicação clara do serviço ou configuração que se pretendia realizar.
+3. Ambiente: Detalhamento do cenário de testes (especificações da VM, endereços IP, etc.).
+4. Procedimento: Descrição passo a passo dos comandos executados e arquivos de configuração modificados.
+5. Testes: Evidências de funcionamento (capturas de tela, saídas de comandos como ping, ip addr, etc.).
+6. Problemas e Soluções: Registro de quaisquer erros encontrados durante a prática e como foram solucionados.
+7. Conclusão: Reflexão sobre o que foi validado e aprendido na atividade.
