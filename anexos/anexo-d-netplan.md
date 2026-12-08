@@ -22,7 +22,7 @@ network:
       addresses:
         - 192.168.26.33/28
       nameservers:
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [gw.grupo2.bsi-26-2.maceio.lab]
         addresses: [192.168.26.34, 192.168.26.35]
 ```
 
@@ -40,7 +40,7 @@ network:
       addresses:
         - 192.168.26.34/28
       nameservers:
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [ns1.grupo2.bsi-26-2.maceio.lab]
         addresses: [192.168.26.34, 192.168.26.35]
 ```
 
@@ -58,7 +58,7 @@ network:
       addresses:
         - 192.168.26.35/28
       nameservers:
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [ns2.grupo2.bsi-26-2.maceio.lab]
         addresses: [192.168.26.34, 192.168.26.35]
 ```
 
@@ -76,7 +76,7 @@ network:
       addresses:
         - 192.168.26.36/28
       nameservers:
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [www.grupo2.bsi-26-2.maceio.lab]
         addresses: [192.168.26.34, 192.168.26.35]
 ```
 
@@ -94,7 +94,7 @@ network:
       addresses:
         - 192.168.26.37/28
       nameservers:
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [bd.grupo2.bsi-26-2.maceio.lab]
         addresses: [192.168.26.34, 192.168.26.35]
 ```
 
@@ -112,7 +112,7 @@ network:
       addresses:
         - 192.168.26.38/28
       nameservers:
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [arquivos.grupo2.bsi-26-2.maceio.lab]
         addresses: [192.168.26.34, 192.168.26.35]
 ```
 
@@ -130,7 +130,7 @@ network:
       addresses:
         - 192.168.26.39/28
       nameservers:
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [ldap.grupo2.bsi-26-2.maceio.lab]
         addresses: [192.168.26.34, 192.168.26.35]
 ```
 
@@ -173,7 +173,7 @@ network:
           via: 192.168.26.33
       nameservers:
         addresses: [192.168.26.34, 192.168.26.35]
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [ns1.grupo2.bsi-26-2.maceio.lab]
 ```
 
 ### D2.ns2
@@ -196,7 +196,7 @@ network:
           via: 192.168.26.33
       nameservers:
         addresses: [192.168.26.34, 192.168.26.35]
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [ns2.grupo2.bsi-26-2.maceio.lab]
 ```
 
 ### D2.www
@@ -219,7 +219,7 @@ network:
           via: 192.168.26.33
       nameservers:
         addresses: [192.168.26.34, 192.168.26.35]
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [www.grupo2.bsi-26-2.maceio.lab]
 ```
 
 ### D2.bd
@@ -242,7 +242,7 @@ network:
           via: 192.168.26.33
       nameservers:
         addresses: [192.168.26.34, 192.168.26.35]
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [bd.grupo2.bsi-26-2.maceio.lab]
 ```
 
 ### D2.arquivos
@@ -265,7 +265,7 @@ network:
           via: 192.168.26.33
       nameservers:
         addresses: [192.168.26.34, 192.168.26.35]
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [arquivos.grupo2.bsi-26-2.maceio.lab]
 ```
 
 ### D2.ldap
@@ -288,7 +288,7 @@ network:
           via: 192.168.26.33
       nameservers:
         addresses: [192.168.26.34, 192.168.26.35]
-        search: [grupo2.bsi-26-2.maceio.lab]
+        search: [ldap.grupo2.bsi-26-2.maceio.lab]
 ```
 
 ---
