@@ -64,6 +64,16 @@ sudo systemctl restart mariadb
 sudo ss -tlnp | grep 3306        # deve mostrar 192.168.26.37:3306
 ```
 
+Resultado verificado em 09/12/2026 no `bd`:
+
+```text
+$ grep -E '^bind-address' /etc/mysql/mariadb.conf.d/50-server.cnf
+bind-address            = 192.168.26.37
+
+$ ss -tlnp | grep 3306
+LISTEN 0      80     192.168.26.37:3306      0.0.0.0:*    users:(("mariadbd",pid=66245,fd=31))
+```
+
 <p align="center"><img src="../imagens/aula11/conteudo_arquivo_50-cnf.png" alt="`bind-address` no `50-server.cnf`" width="720"></p>
 
 <p align="center"><em>Figura 6.1: `bind-address` no `50-server.cnf`</em></p>
@@ -147,9 +157,78 @@ sudo mariadb projeto -e 'SHOW CREATE TABLE aluno\G'
 | `SHOW CREATE TABLE aluno\G` | O comando `CREATE TABLE` completo, inclusive as chaves estrangeiras (`\G` imprime na vertical) |
 | `-e '...'` | Executa o comando e sai |
 
-> 📸 **EVIDÊNCIA A INSERIR:** captura de `SHOW TABLES` + `DESCRIBE` das três tabelas (e, opcionalmente, o `SHOW CREATE TABLE`). Esta é a evidência da estrutura do banco que ainda falta nos relatórios.
+**Resultado verificado em 09/12/2026 no `bd`** (MariaDB 11.8.6):
 
-**Conferência dos dados já gravados**
+```text
+$ sudo mariadb projeto -e 'SHOW TABLES; DESCRIBE grupo; DESCRIBE aluno; DESCRIBE host;'
+Tables_in_projeto
+aluno
+grupo
+host
+Field	Type	Null	Key	Default	Extra
+gid	int(10) unsigned	NO	PRI	NULL	
+nome	varchar(100)	NO		NULL	
+dominio	varchar(255)	NO	UNI	NULL	
+Field	Type	Null	Key	Default	Extra
+uid	int(10) unsigned	NO	PRI	NULL	auto_increment
+nome	varchar(255)	NO		NULL	
+email	varchar(255)	NO	UNI	NULL	
+login	varchar(64)	NO	UNI	NULL	
+gid	int(10) unsigned	NO	MUL	NULL	
+Field	Type	Null	Key	Default	Extra
+hid	int(10) unsigned	NO	PRI	NULL	auto_increment
+nome	varchar(64)	NO		NULL	
+fqdn	varchar(255)	NO	UNI	NULL	
+ip	varchar(45)	NO		NULL	
+servico	varchar(100)	NO			
+gid	int(10) unsigned	NO	MUL	NULL
+```
+
+Como ler o `DESCRIBE`: a coluna **Key** mostra `PRI` (chave primária), `UNI` (valor único) e `MUL` (índice que aceita repetição, aqui usado pela chave estrangeira `gid`); a coluna **Extra** mostra `auto_increment` nos identificadores que o próprio banco numera (`uid` e `hid`).
+
+```text
+$ sudo mariadb projeto -e 'SHOW CREATE TABLE aluno\G'
+*************************** 1. row ***************************
+       Table: aluno
+Create Table: CREATE TABLE `aluno` (
+  `uid` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `nome` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `login` varchar(64) NOT NULL,
+  `gid` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`uid`),
+  UNIQUE KEY `uk_aluno_email` (`email`),
+  UNIQUE KEY `uk_aluno_login` (`login`),
+  KEY `fk_aluno_grupo` (`gid`),
+  CONSTRAINT `fk_aluno_grupo` FOREIGN KEY (`gid`) REFERENCES `grupo` (`gid`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+```
+
+A linha `CONSTRAINT fk_aluno_grupo FOREIGN KEY (gid) REFERENCES grupo (gid) ON DELETE CASCADE ON UPDATE CASCADE` é a **chave estrangeira** que liga cada integrante ao seu grupo; as linhas `UNIQUE KEY` garantem login e e-mail únicos.
+
+**Conferência dos dados já gravados** (verificado em 09/12/2026):
+
+```text
+$ sudo mariadb projeto -e 'SELECT * FROM grupo; SELECT uid,nome,email,login,gid FROM aluno; SELECT * FROM host;'
+gid	nome	dominio
+2	Grupo 2	grupo2.bsi-26-2.maceio.lab
+uid	nome	email	login	gid
+1	Matheus Nascimento	matheus.nascimento@grupo2.bsi-26-2.maceio.lab	matheus.nascimento	2
+2	Daniel Costa	daniel.costa@grupo2.bsi-26-2.maceio.lab	daniel.costa	2
+3	Jose Duda	jose.duda@grupo2.bsi-26-2.maceio.lab	jose.duda	2
+4	Mateus Santos	mateus.santos@grupo2.bsi-26-2.maceio.lab	mateus.santos	2
+hid	nome	fqdn	ip	servico	gid
+1	gw	gw.grupo2.bsi-26-2.maceio.lab	192.168.26.33	Gateway e NAT	2
+2	ns1	ns1.grupo2.bsi-26-2.maceio.lab	192.168.26.34	DNS primário (BIND9)	2
+3	ns2	ns2.grupo2.bsi-26-2.maceio.lab	192.168.26.35	DNS secundário (BIND9)	2
+4	www	www.grupo2.bsi-26-2.maceio.lab	192.168.26.36	Apache + PHP e SFTP	2
+5	bd	bd.grupo2.bsi-26-2.maceio.lab	192.168.26.37	MariaDB	2
+6	arquivos	arquivos.grupo2.bsi-26-2.maceio.lab	192.168.26.38	Samba e SFTP	2
+7	ldap	ldap.grupo2.bsi-26-2.maceio.lab	192.168.26.39	OpenLDAP (login unificado)	2
+8	cliente	cliente.grupo2.bsi-26-2.maceio.lab	192.168.26.40	Cliente de testes	2
+```
+
+As capturas da Aula 11 registram a mesma consulta:
 
 <p align="center"><img src="../imagens/aula11/consulta_banco_mariadb_aluno.png" alt="Registros das tabelas `aluno` e `host`" width="720"></p>
 
@@ -165,6 +244,11 @@ SELECT User, Host FROM mysql.user WHERE User = 'siteapp';
 ```
 
 Mostra o usuário `siteapp` associado ao host `192.168.26.36`. A consulta **não** exibe a senha.
+
+```text
+User	Host
+siteapp	192.168.26.36
+```
 
 <p align="center"><img src="../imagens/aula11/saida_consulta_mysqluser.png" alt="MariaDB escutando na rede e usuário `siteapp`" width="720"></p>
 
@@ -281,14 +365,39 @@ sudo chgrp www-data app/config.php && sudo chmod 640 app/config.php
 
 | Comando | Significado |
 |:--|:--|
-| `sudo cp -r ... /var/www/` | Copia o site para a pasta padrão de sites do Apache |
-| `sudo cp app/config.exemplo.php app/config.php` | Cria o arquivo de configuração a partir do modelo |
-| `sudo nano app/config.php` | Edição: servidor do banco (`bd.grupo2...`), usuário `siteapp` e a senha (**não publicada**) |
-| `sudo chown -R root:lsor-g2 .` | Dono `root`, grupo `lsor-g2`: **qualquer integrante** pode atualizar o site por SFTP |
-| `sudo find . -type d -exec chmod 2775 {} +` | **Pastas** com permissão `2775` (com setgid, mantendo o grupo `lsor-g2`) |
-| `sudo find . -type f -exec chmod 664 {} +` | **Arquivos** com `664` |
-| `sudo chgrp www-data` + `chmod 640` no `config.php` | **Só o Apache** (`www-data`) lê a senha do banco; os integrantes não |
+| `cp -r ... /var/www/` | Copia o site para a pasta padrão de sites do Apache |
+| `cp app/config.exemplo.php app/config.php` | Cria o arquivo de configuração a partir do modelo |
+| `nano app/config.php` | Edição: servidor do banco (`bd.grupo2...`), usuário `siteapp` e a senha (**não publicada**) |
+| `chown -R root:lsor-g2 .` | Dono `root`, grupo `lsor-g2`: **qualquer integrante** pode atualizar o site por SFTP |
+| `find . -type d -exec chmod 2775 {} +` | **Pastas** com permissão `2775` (com setgid, mantendo o grupo `lsor-g2`) |
+| `find . -type f -exec chmod 664 {} +` | **Arquivos** com `664` |
+| `chgrp www-data` + `chmod 640` no `config.php` | **Só o Apache** (`www-data`) lê a senha do banco; os integrantes não |
 
+**Resultado verificado em 09/12/2026 no `www`:**
+
+```text
+$ ls -ld /var/www/www.grupo2.bsi-26-2.maceio.lab
+drwxrwsr-x 4 root lsor-g2 4096 Nov 30 19:16 /var/www/www.grupo2.bsi-26-2.maceio.lab
+
+$ ls -l /var/www/www.grupo2.bsi-26-2.maceio.lab /var/www/www.grupo2.bsi-26-2.maceio.lab/app
+/var/www/www.grupo2.bsi-26-2.maceio.lab:
+total 8
+drwxrwsr-x 2 root lsor-g2 4096 Nov 30 19:18 app
+drwxrwsr-x 4 root lsor-g2 4096 Nov 30 19:16 public
+
+/var/www/www.grupo2.bsi-26-2.maceio.lab/app:
+total 16
+-rw-rw-r-- 1 root lsor-g2   550 Nov 30 19:16 config.exemplo.php
+-rw-r----- 1 root www-data  542 Nov 30 19:18 config.php
+-rw-rw-r-- 1 root lsor-g2  2425 Nov 30 19:16 db.php
+-rw-rw-r-- 1 root lsor-g2  3273 Nov 30 19:16 layout.php
+```
+
+| O que se vê | Significado |
+|:--|:--|
+| `drwxrwsr-x root lsor-g2` nas pastas | Permissão `2775`: **grupo `lsor-g2` escreve** e o `s` (setgid) mantém o grupo nos arquivos novos |
+| `-rw-rw-r-- root lsor-g2` nos arquivos do site | Permissão `664` |
+| `-rw-r----- root www-data config.php` | Permissão `640`: **só o Apache (`www-data`) lê** a senha do banco; os integrantes não |
 
 **Estrutura do site**
 
