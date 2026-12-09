@@ -10,6 +10,7 @@
 
 * **Título do projeto:** Infraestrutura de Serviços de Rede com Login Unificado: DNS, LDAP, Samba, Aplicação Web e SFTP em Ambiente Virtualizado
 * **Disciplina:** Laboratório de Sistemas Operacionais e Redes (LSOR) — BSI, IFAL Campus Maceió
+* **Professor:** Me. Alaelson de Castro Jatobá Neto
 * **Turma:** `bsi-26-2` (2026.2)
 * **Grupo:** Grupo 2
 * **Período das práticas:** 26/11/2026 a 30/11/2026
