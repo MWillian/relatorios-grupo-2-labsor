@@ -27,7 +27,7 @@
 
 ### 2.1 Objetivo geral
 
-Implementar uma infraestrutura de serviços de rede para uma pequena organização, em máquinas virtuais interligadas na rede privada `192.168.26.32/28`, com **autenticação centralizada (login unificado)**, utilizando as ferramentas **BIND9** (DNS), **OpenLDAP** (diretório de usuários), **SSSD** (integração das VMs ao diretório), **Samba** (compartilhamento de arquivos), **MariaDB** e **Apache/PHP** (aplicação web em duas camadas), **OpenSSH/SFTP** (transferência restrita de arquivos) e **iptables** (gateway, NAT e encaminhamento de portas).
+Planejar, implementar e validar uma infraestrutura integrada de serviços de rede, segura e administrável, que atenda às necessidades de comunicação, autenticação e compartilhamento de recursos de uma pequena organização em ambiente virtualizado.
 
 ### 2.2 Objetivos específicos
 
