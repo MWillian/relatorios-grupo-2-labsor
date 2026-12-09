@@ -10,14 +10,15 @@
 
 * **Título do projeto:** Infraestrutura de Serviços de Rede com Login Unificado: DNS, LDAP, Samba, Aplicação Web e SFTP em Ambiente Virtualizado
 * **Disciplina:** Laboratório de Sistemas Operacionais e Redes (LSOR) — BSI, IFAL Campus Maceió
+* **Professor:** Me. Alaelson de Castro Jatobá Neto
 * **Turma:** `bsi-26-2` (2026.2)
 * **Grupo:** Grupo 2
-* **Período das práticas:** 26/11/2026 a 30/11/2026
+* **Período das práticas:** 11/11/2026 a 09/12/2026
 * **Integrantes:**
-  * Matheus Nascimento (`matheus.nascimento`) — Matrícula: 2023002369
-  * José Duda (`jose.duda`) — Matrícula: 2023002289
-  * Daniel Costa (`daniel.costa`) — Matrícula: 2023002055
-  * Mateus Santos (`mateus.santos`) — Matrícula: 2023000622
+  * Matheus Willian do Nascimento Oliveira (`matheus.nascimento`). Matrícula: 2023002369;
+  * José Pedro Costa Duda (`jose.duda`). Matrícula: 2023002289;
+  * Daniel Costa Alencar (`daniel.costa`). Matrícula: 2023000622;
+  * Mateus Alves dos Santos (`mateus.santos`). Matrícula: 2023002055.
 * **Superusuário local:** `administrador` (conta presente em todas as VMs; ver [módulo 1, seção 1.2](tutorial/01-preparacao-e-rede.md#12-o-superusuário-administrador))
 
 ---
