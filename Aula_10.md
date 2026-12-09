@@ -3,15 +3,17 @@
 ## 1. Identificação
 
 * **Título da Prática:** Implantação de diretório OpenLDAP, autenticação unificada com SSSD e integração com Samba
+* **Disciplina:** Laboratório de Sistemas Operacionais e Redes (LSOR) — BSI, IFAL Campus Maceió
+* **Professor:** Me. Alaelson de Castro Jatobá Neto
 * **Turma:** `bsi-26-2` (2026.2)
 * **Grupo:** Grupo 2
-* **Data:** 30/11/2026
-* **Integrantes (Nome completo / Usuário / Matrícula):**
-  * Matheus Nascimento (`matheus.nascimento`) — Matrícula: 2023002369
-  * José Duda (`jose.duda`) — Matrícula: 2023002289
-  * Daniel Costa (`daniel.costa`) — Matrícula: 2023002055
-  * Mateus Santos (`mateus.santos`) — Matrícula: 2023000622
-  * Administrador (`administrador`) — Conta de manutenção
+* **Data:** 18/11/2026
+* **Integrantes (Nome completo / Usuário / Matrícula):**  
+  * Matheus Nascimento (`matheus.nascimento`). Matrícula: 2023002369;
+  * José Duda (`jose.duda`). Matrícula: 2023002289;
+  * Daniel Costa (`daniel.costa`). Matrícula: 2023000622;
+  * Mateus Santos (`mateus.santos`). Matrícula: 2023002055.
+  * Administrador (`administrador` — Conta de manutenção)
 
 ---
 
