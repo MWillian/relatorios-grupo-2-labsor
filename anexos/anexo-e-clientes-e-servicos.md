@@ -1,14 +1,12 @@
 [⬅ Índice](../projeto-final.md#anexos) · **Anexo E — Clientes e serviços**
 
-# Anexo E — Configurações de SSSD, `sudo`, SSH, Samba e Apache
+# Anexo E — Configurações de SSSD, `sudo`, SSH, Samba, Apache e `iptables`
 
-Complementam os módulos [4](../tutorial/04-login-unificado-sssd.md), [5](../tutorial/05-samba.md), [6](../tutorial/06-banco-de-dados-e-web.md) e [7](../tutorial/07-sftp-restrito.md).
-
-> ⚠️ **CONFERIR:** estes arquivos seguem o roteiro da disciplina com os valores do Grupo 2 (`grupo2`, `lsor-g2`). Confira com as capturas das VMs e corrija qualquer diferença. ✅
+Complementam os módulos [4](../tutorial/04-login-unificado-sssd.md), [5](../tutorial/05-samba.md), [6](../tutorial/06-banco-de-dados-e-web.md), [7](../tutorial/07-sftp-restrito.md) e [8](../tutorial/08-gateway-nat-encaminhamento.md). Os conteúdos são os arquivos reais das VMs, coletados em 09/12/2026.
 
 ## E1. `/etc/sssd/sssd.conf`
 
-**Onde:** em todas as VMs clientes do LDAP. **Permissão obrigatória:** `chmod 600`.
+**Onde:** em todas as VMs clientes do LDAP. **Permissão obrigatória:** `chmod 600`. O arquivo é **idêntico** em `gw`, `ns1`, `ns2`, `www`, `bd` e `arquivos` (mesmo `md5sum`: `39aa82b01de3901b9dc259ae623bb421`).
 
 ```ini
 [sssd]
@@ -29,16 +27,16 @@ ldap_id_use_start_tls = false
 ## E1.1. `/etc/sudoers.d/lsor-g2` e SSH por senha
 
 ```text
-echo '%lsor-g2 ALL=(ALL:ALL) ALL' | sudo tee /etc/sudoers.d/lsor-g2
-sudo chmod 440 /etc/sudoers.d/lsor-g2
-sudo visudo -c
+%lsor-g2 ALL=(ALL:ALL) ALL
 ```
 
-`/etc/ssh/sshd_config.d/50-senha.conf`:
+Permissão: `-r--r----- root root` (`ls -l /etc/sudoers.d/`). Validação: `visudo -c` → `/etc/sudoers: parsed OK`.
+
+Arquivos de `/etc/ssh/sshd_config.d/*.conf` (resultado do `cat`):
 
 ```text
-echo 'PasswordAuthentication yes' | sudo tee /etc/ssh/sshd_config.d/50-senha.conf
-sudo sshd -t && sudo systemctl restart ssh
+PasswordAuthentication yes
+PasswordAuthentication yes
 ```
 
 ## E2. `/etc/samba/smb.conf`
@@ -64,28 +62,33 @@ sudo sshd -t && sudo systemctl restart ssh
 
 ### Etapa 2 (configuração final, com login unificado)
 
+Saída de `testparm -s` (configuração efetiva, que mostra também os valores padrão que o Samba assume):
+
 ```ini
+# Global parameters
 [global]
-   log file = /var/log/samba/log.%m
-   map to guest = Bad User
-   max log size = 1000
-   server role = standalone server
-   server string = Arquivos do Grupo 2
-   workgroup = LSOR
-   idmap config * : backend = tdb   
+	log file = /var/log/samba/log.%m
+	map to guest = Bad User
+	max log size = 1000
+	server role = standalone server
+	server string = Arquivos do Grupo 2
+	workgroup = LSOR
+	idmap config * : backend = tdb
+
 
 [publico]
-   guest ok = yes
-   path = /srv/arquivos/publico
-   write list = @lsor-g2
+	guest ok = Yes
+	path = /srv/arquivos/publico
+	write list = @lsor-g2
+
 
 [grupo2]
-   create mask = 0660
-   directory mask = 2770
-   force group = lsor-g2
-   path = /srv/arquivos/grupo2
-   read only = no
-   valid users = @lsor-g2 
+	create mask = 0660
+	directory mask = 02770
+	force group = lsor-g2
+	path = /srv/arquivos/grupo2
+	read only = No
+	valid users = @lsor-g2
 ```
 
 ## E3. Virtual host do Apache
@@ -93,11 +96,17 @@ sudo sshd -t && sudo systemctl restart ssh
 **Arquivo:** `/etc/apache2/sites-available/www.grupo2.bsi-26-2.maceio.lab.conf` (VM `www`).
 
 ```apache
+# /etc/apache2/sites-available/www.grupo0.bsi-26-2.maceio.lab.conf
+# Troque grupo0 pelo seu grupo e ajuste a base do LDAP.
+# Ativar:  sudo a2enmod ldap authnz_ldap
+#          sudo a2ensite www.grupo0.bsi-26-2.maceio.lab && sudo a2dissite 000-default
+#          sudo apache2ctl configtest && sudo systemctl reload apache2
+
 <VirtualHost *:80>
     ServerName  www.grupo2.bsi-26-2.maceio.lab
     ServerAdmin webmaster@grupo2.bsi-26-2.maceio.lab
 
-    # Só a pasta public/ é publicada; app/ (com o config.php) fica de fora.
+    # Só a pasta public/ é publicada; app/ (com o config.php e a senha do banco) fica de fora.
     DocumentRoot /var/www/www.grupo2.bsi-26-2.maceio.lab/public
 
     <Directory /var/www/www.grupo2.bsi-26-2.maceio.lab/public>
@@ -107,25 +116,28 @@ sudo sshd -t && sudo systemctl restart ssh
         DirectoryIndex index.php
     </Directory>
 
-    # Área de administração: login do LDAP e só membros do grupo lsor-g2.
+    # Área de administração: usuário e senha do LDAP do grupo, e só membros do grupo POSIX lsor-g0.
     <Location /admin>
         AuthType Basic
         AuthName "Administração do site - Grupo 2 (login do LDAP)"
         AuthBasicProvider ldap
         AuthLDAPURL "ldap://ldap.grupo2.bsi-26-2.maceio.lab/ou=usuarios,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab?uid?one"
+        # Grupos POSIX (RFC 2307) guardam o login do membro em memberUid, não o DN.
         AuthLDAPGroupAttribute memberUid
         AuthLDAPGroupAttributeIsDN off
         Require ldap-group cn=lsor-g2,ou=grupos,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab
     </Location>
 
-    ErrorLog  ${APACHE_LOG_DIR}/www.grupo2-error.log
-    CustomLog ${APACHE_LOG_DIR}/www.grupo2-access.log combined
+    ErrorLog  ${APACHE_LOG_DIR}/www.grupo0-error.log
+    CustomLog ${APACHE_LOG_DIR}/www.grupo0-access.log combined
 </VirtualHost>
 ```
 
+> Os comentários do cabeçalho e os nomes dos arquivos de log (`www.grupo0-...`) vieram do modelo da disciplina; não afetam o funcionamento do site.
+
 ## E4. Regra de SFTP restrito no `sshd_config`
 
-**Arquivo:** `/etc/ssh/sshd_config` (VM `www`), no **final**.
+**Arquivo:** `/etc/ssh/sshd_config` (VM `www`), no **final** do arquivo.
 
 ```text
 Match Group sftpusers
@@ -135,20 +147,38 @@ Match Group sftpusers
     X11Forwarding no
 ```
 
-## E5. Regras do `gw` (`iptables`)
+## E5. Regras do `gw` (`iptables-save`)
 
-```bash
-sudo iptables -t nat -A POSTROUTING -s 192.168.26.32/28 -o ens160 -j MASQUERADE
-sudo iptables -t nat -A PREROUTING -i ens160 -p udp --dport 53   -j DNAT --to-destination 192.168.26.34
-sudo iptables -t nat -A PREROUTING -i ens160 -p tcp --dport 53   -j DNAT --to-destination 192.168.26.34
-sudo iptables -t nat -A PREROUTING -i ens160 -p tcp --dport 80   -j DNAT --to-destination 192.168.26.36
-sudo iptables -t nat -A PREROUTING -i ens160 -p tcp --dport 2222 -j DNAT --to-destination 192.168.26.36:22
-sudo iptables -t nat -A PREROUTING -i ens160 -p tcp --dport 445  -j DNAT --to-destination 192.168.26.38
-sudo iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-sudo iptables -A FORWARD -i ens192 -o ens160 -s 192.168.26.32/28 -j ACCEPT
-sudo iptables -A FORWARD -i ens160 -o ens192 -m conntrack --ctstate DNAT -j ACCEPT
-sudo iptables -P FORWARD DROP
-sudo netfilter-persistent save
+Saída real do `gw` (backend `nf_tables`). A explicação regra a regra está no [módulo 8](../tutorial/08-gateway-nat-encaminhamento.md#82-configuração-no-gw).
+
+```text
+# Generated by iptables-save v1.8.11 (nf_tables) on Wed Dec  9 16:18:23 2026
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD DROP [77:4196]
+:OUTPUT ACCEPT [0:0]
+-A FORWARD -i ens192 -o ens160 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+-A FORWARD -i ens160 -o ens192 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -s 192.168.26.32/28 -i ens192 -o ens160 -j ACCEPT
+-A FORWARD -i ens160 -o ens192 -m conntrack --ctstate DNAT -j ACCEPT
+COMMIT
+# Completed on Wed Dec  9 16:18:23 2026
+# Generated by iptables-save v1.8.11 (nf_tables) on Wed Dec  9 16:18:23 2026
+*nat
+:PREROUTING ACCEPT [42841:6732857]
+:INPUT ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:POSTROUTING ACCEPT [3487:446628]
+-A PREROUTING -i ens160 -p udp -m udp --dport 53 -j DNAT --to-destination 192.168.26.34
+-A PREROUTING -i ens160 -p tcp -m tcp --dport 53 -j DNAT --to-destination 192.168.26.34
+-A PREROUTING -i ens160 -p tcp -m tcp --dport 80 -j DNAT --to-destination 192.168.26.36
+-A PREROUTING -i ens160 -p tcp -m tcp --dport 2222 -j DNAT --to-destination 192.168.26.36:22
+-A PREROUTING -i ens160 -p tcp -m tcp --dport 445 -j DNAT --to-destination 192.168.26.38
+-A POSTROUTING -o ens160 -j MASQUERADE
+-A POSTROUTING -s 192.168.26.32/28 -o ens160 -j MASQUERADE
+COMMIT
+# Completed on Wed Dec  9 16:18:23 2026
 ```
 
 ---
