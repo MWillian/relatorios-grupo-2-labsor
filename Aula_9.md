@@ -3,14 +3,16 @@
 ## 1\. Identificação
 
 * **Título da Prática:** Prática de Laboratório — Aula 09: Implantação de Servidor DNS Autoritativo e Secundário com BIND9
+* **Disciplina:** Laboratório de Sistemas Operacionais e Redes (LSOR) — BSI, IFAL Campus Maceió
+* **Professor:** Me. Alaelson de Castro Jatobá Neto
 * **Turma:** `bsi-26-2` (2026.2)
 * **Grupo:** Grupo 2
-* **Data:** 26/11/2026
+* **Data:** 11/11/2026
 * **Integrantes (Nome completo / Usuário / Matrícula):**  
-  * Matheus Nascimento (`matheus.nascimento`). Matrícula: 2023002369
-  * José Duda (`jose.duda`). Matrícula: 2023002289
-  * Daniel Costa (`daniel.costa`). Matrícula: 2023002055.
-  * Mateus Santos (`mateus.santos`). Matrícula: 2023000622.
+  * Matheus Nascimento (`matheus.nascimento`). Matrícula: 2023002369;
+  * José Duda (`jose.duda`). Matrícula: 2023002289;
+  * Daniel Costa (`daniel.costa`). Matrícula: 2023000622;
+  * Mateus Santos (`mateus.santos`). Matrícula: 2023002055.
   * Administrador (`administrador` — Conta de manutenção)
 
 ---
@@ -26,7 +28,7 @@ A solução estabelece o servidor **`ns1`** (`192.168.26.34`) como DNS primário
 ## 3\. Ambiente
 
 * **Hipervisor / Infraestrutura:** Ambiente virtualizado vSphere / VMware acessado via VPN
-* **Sistema Operacional:** Ubuntu Server 22.04 LTS (Modo CLI)
+* **Sistema Operacional:** Ubuntu Server 26.04.1 LTS (Modo CLI)
 * **Domínio Oficial (FQDN):** `grupo2.bsi-26-2.maceio.lab`
 * **Sub-rede LAN Privada do Grupo:** `192.168.26.32/28` (Máscara: `255.255.255.240`, Broadcast: `192.168.26.47`)
 * **Encaminhadores Externos (Forwarders):** `172.20.0.10`, `172.20.0.11`
