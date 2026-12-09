@@ -168,6 +168,8 @@ SELECT g.gid, g.nome, COUNT(DISTINCT a.uid) AS alunos, COUNT(DISTINCT h.hid) AS 
  GROUP BY g.gid, g.nome;
 ```
 
+> O script insere 8 hosts: as 7 VMs e o registro `cliente` (`192.168.26.40`), que representa o cliente de testes previsto no modelo da disciplina (na prática, o computador do aluno acessa o ambiente pela VPN).
+
 ## B3. Comandos para mostrar a estrutura do banco
 
 ```bash
