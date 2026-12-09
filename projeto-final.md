@@ -177,7 +177,7 @@ Para cada serviço, o tutorial registra **comando, saída e interpretação**. A
 | Serviço | Pacote | Versão instalada | Onde |
 |:--|:--|:--|:--|
 | DNS | `bind9` | `1:9.20.24-1ubuntu0.5` (BIND 9.20.24) | `ns1`, `ns2` |
-| Diretório | `slapd`, `ldap-utils` | **[PREENCHER]** | `ldap` |
+| Diretório | `slapd`, `ldap-utils` | `2.6.10+dfsg-1ubuntu5` (OpenLDAP 2.6.10) | `ldap` |
 | Login unificado | `sssd` | `2.12.0-1ubuntu5.6` (`gw`, `ns1`, `arquivos`) e `2.12.0-1ubuntu5.7` (`ns2`, `www`, `bd`) | `gw`, `ns1`, `ns2`, `www`, `bd`, `arquivos` |
 | Arquivos | `samba` | `2:4.23.6+dfsg-1ubuntu2.4` | `arquivos` |
 | Banco | `mariadb-server` | `1:11.8.6-5ubuntu0.1` | `bd` |

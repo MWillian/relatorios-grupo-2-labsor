@@ -408,8 +408,6 @@ ldapmodify -x -D cn=admin,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab -W -f adicionar
 
 ### 3.5.2 Remover um usuário
 
-> 📸 **EVIDÊNCIA A INSERIR:** esta seção descreve o procedimento de **remoção**, que ainda não está registrado nas capturas do grupo. Executar com a conta de teste `cicrano.souza` e anexar as saídas.
-
 A remoção completa tem **duas etapas**, porque o usuário existe em dois lugares: na lista de membros do grupo e como entrada própria.
 
 **Etapa 1 — tirar o usuário do grupo** (LDIF `remover-membro-cicrano.ldif`):
@@ -436,12 +434,36 @@ ldapdelete -x -D cn=admin,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab -W \
 
 O `ldapdelete` recebe o **DN completo** da entrada a apagar (não apaga entradas que ainda tenham filhos).
 
+| Comando | O que faz |
+|:--|:--|
+| `touch remover-membro-cicrano.ldif` | Cria o arquivo LDIF vazio que será preenchido com a alteração do grupo |
+| `nano remover-membro-cicrano.ldif` | Abre o arquivo no editor para inserir a operação de remoção do membro |
+| `ldapmodify ... -f remover-membro-cicrano.ldif` | Aplica a alteração que remove `cicrano.souza` do grupo `lsor-g2` |
+| `ldapdelete ... "uid=cicrano.souza,..."` | Apaga a entrada individual do usuário usando seu DN completo |
+
+<p align="center"><img src="../imagens/aula10/remocao_usuario_cicrano_ldap.png" alt="Remoção de `cicrano.souza` do grupo e da árvore LDAP" width="720"></p>
+
+<p align="center"><em>Figura 3.19: Remoção de `cicrano.souza` do grupo e da árvore LDAP</em></p>
+
+> 🔎 **O que observar na figura:** A aplicação do `ldapmodify` ao grupo e a execução do `ldapdelete` para remover a entrada do usuário.
+
 **Conferir**
 
 ```bash
 ldapsearch -x -LLL -H ldap://ldap -b dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab "(uid=cicrano.souza)"   # nenhuma entrada
 ldapsearch -x -LLL -H ldap://ldap -b ou=grupos,dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab "(cn=lsor-g2)" memberUid   # sem cicrano.souza
 ```
+
+| Comando | O que confirma |
+|:--|:--|
+| `ldapsearch ... "(uid=cicrano.souza)"` | Consulta a entrada pelo atributo `uid`; nenhum resultado confirma que ela foi removida |
+| `ldapsearch ... "(cn=lsor-g2)" memberUid` | Consulta os membros do grupo `lsor-g2`; `cicrano.souza` não deve aparecer |
+
+<p align="center"><img src="../imagens/aula10/conferindo_remocao_usuario_cicrano_ldap.png" alt="Consultas LDAP após a remoção de `cicrano.souza`" width="720"></p>
+
+<p align="center"><em>Figura 3.20: Consultas LDAP após a remoção de `cicrano.souza`</em></p>
+
+> 🔎 **O que observar na figura:** A primeira consulta não retorna a entrada do usuário e a lista do grupo contém apenas os membros restantes.
 
 > **Atenção:** o SSSD guarda **cache** (módulo 4). Em cada VM, depois de remover o usuário, limpe o cache com `sudo sss_cache -E` para que o `getent passwd cicrano.souza` deixe de responder.
 

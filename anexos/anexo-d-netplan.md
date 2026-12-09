@@ -148,6 +148,29 @@ network:
       dhcp4: false
 ```
 
+### D1.ldap — `ldap` (`192.168.26.39/28`)
+
+```yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ens160:            # WAN - rede da turma
+      dhcp4: false
+      addresses:
+        - 10.26.2.114/24
+    ens192:            # LAN - rede privada do grupo (Local Network)
+      dhcp4: false
+      addresses:
+        - 192.168.26.39/28
+      routes:
+        - to: default
+          via: 192.168.26.33
+      nameservers:
+        search: [grupo2.bsi-26-2.maceio.lab]
+        addresses: [192.168.26.34, 192.168.26.35]
+```
+
 ---
 
 [⬅ Índice](../projeto-final.md#anexos)

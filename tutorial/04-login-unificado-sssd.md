@@ -243,6 +243,30 @@ $ md5sum /etc/sssd/sssd.conf      # o mesmo resultado nas seis VMs
 | `is-active sssd` → `active` | O serviço está em execução |
 | Mesmo `md5sum` nas seis VMs | O `sssd.conf` é **idêntico** em todas (configuração padronizada) |
 
+| Comando | O que faz |
+|:--|:--|
+| `getent passwd matheus.nascimento` | Consulta a conta pelo NSS, que a obtém do LDAP por meio do SSSD |
+| `id matheus.nascimento` | Mostra o UID, o GID e os grupos associados à conta |
+| `grep '^matheus.nascimento:' /etc/passwd` | Verifica se a conta está cadastrada localmente; a ausência de saída confirma que não está |
+
+<p align="center"><img src="../imagens/aula9/teste_getent_usuario_gw.png" alt="Consulta da conta LDAP no `gw` usando NSS e SSSD" width="720"></p>
+
+<p align="center"><em>Figura 4.10: Consulta da conta LDAP no `gw`</em></p>
+
+> 🔎 **O que observar na figura:** UID `10001`, GID `10000` e grupo `lsor-g2`; a busca em `/etc/passwd` não encontra uma conta local.
+
+| Comando | O que faz |
+|:--|:--|
+| `getent passwd matheus.nascimento` | Confirma que o NSS encontra a conta LDAP também no `ns1` |
+| `id matheus.nascimento` | Confirma que o sistema resolve o mesmo UID e o mesmo grupo `lsor-g2` |
+| `grep '^matheus.nascimento:' /etc/passwd` | Confirma que a conta não foi criada localmente no `ns1` |
+
+<p align="center"><img src="../imagens/aula9/teste_getent_usuario_ns1.png" alt="Consulta da conta LDAP no `ns1` usando NSS e SSSD" width="720"></p>
+
+<p align="center"><em>Figura 4.11: Consulta da conta LDAP no `ns1`</em></p>
+
+> 🔎 **O que observar na figura:** A mesma identidade (UID `10001`, GID `10000`) é resolvida no `ns1`, sem cadastro local em `/etc/passwd`.
+
 As capturas abaixo, da Aula 10, registram as mesmas verificações no momento em que foram feitas:
 
 <p align="center"><img src="../imagens/aula10/prints_exigencias_vm_ns1.png" alt="Verificações do SSSD no `ns1`" width="720"></p>
@@ -277,14 +301,14 @@ No **primeiro login**, o `pam_mkhomedir` cria a pasta pessoal (mensagem *Creatin
 
 <p align="center"><img src="../imagens/aula10/acesso_ssh_vm_www_usuario_matheus.png" alt="Login SSH de `matheus.nascimento` no `www`" width="720"></p>
 
-<p align="center"><em>Figura 4.10: Login SSH de `matheus.nascimento` no `www`</em></p>
+<p align="center"><em>Figura 4.12: Login SSH de `matheus.nascimento` no `www`</em></p>
 
 > 🔎 **O que observar na figura:** O prompt `matheus.nascimento@www`, entrando com a senha do LDAP.
 
 
 <p align="center"><img src="../imagens/aula10/acesso_vm_bd_usuario_jose_duda.png" alt="Login SSH de `jose.duda` no `bd`" width="720"></p>
 
-<p align="center"><em>Figura 4.11: Login SSH de `jose.duda` no `bd`</em></p>
+<p align="center"><em>Figura 4.13: Login SSH de `jose.duda` no `bd`</em></p>
 
 > 🔎 **O que observar na figura:** A mensagem de criação do diretório pessoal no primeiro acesso.
 
@@ -308,7 +332,7 @@ Os integrantes são usuários comuns que ganham poder administrativo **só** por
 
 <p align="center"><img src="../imagens/aula10/deslogando_da_vm.png" alt="Verificação de UID, grupo LDAP e permissões de `sudo` na sessão SSH" width="720"></p>
 
-<p align="center"><em>Figura 4.12: Verificação de UID, grupo LDAP e permissões de `sudo` na sessão SSH</em></p>
+<p align="center"><em>Figura 4.14: Verificação de UID, grupo LDAP e permissões de `sudo` na sessão SSH</em></p>
 
 > 🔎 **O que observar na figura:** A saída de `id` (UID 10001, grupo `lsor-g2`) e do teste de `sudo`.
 
@@ -319,7 +343,7 @@ O `novato` tem `loginShell: /usr/sbin/nologin`. A autenticação funciona (a sen
 
 <p align="center"><img src="../imagens/aula10/tentativa_login_usuario_novato_negado.png" alt="Tentativa de login interativo do `novato`" width="720"></p>
 
-<p align="center"><em>Figura 4.13: Tentativa de login interativo do `novato`</em></p>
+<p align="center"><em>Figura 4.15: Tentativa de login interativo do `novato`</em></p>
 
 > 🔎 **O que observar na figura:** A mensagem *This account is currently not available* e o encerramento da conexão.
 
@@ -330,21 +354,21 @@ A senha de `matheus.nascimento` foi trocada **uma vez**, no LDAP, com `ldappassw
 
 <p align="center"><img src="../imagens/aula10/print_exigencia_troca_de_senha_ldap.png" alt="Alteração da senha no diretório LDAP" width="720"></p>
 
-<p align="center"><em>Figura 4.14: Alteração da senha no diretório LDAP</em></p>
+<p align="center"><em>Figura 4.16: Alteração da senha no diretório LDAP</em></p>
 
 > 🔎 **O que observar na figura:** O comando `ldappasswd` e a entrada de senha oculta (nenhuma senha exibida).
 
 
 <p align="center"><img src="../imagens/aula10/acesso_ssh_apos_mudanca_de_senha.png" alt="Login no `www` após a troca de senha" width="720"></p>
 
-<p align="center"><em>Figura 4.15: Login no `www` após a troca de senha</em></p>
+<p align="center"><em>Figura 4.17: Login no `www` após a troca de senha</em></p>
 
 > 🔎 **O que observar na figura:** Acesso aceito com a senha nova.
 
 
 <p align="center"><img src="../imagens/aula10/acesso_ssh_apos_mudanca_de_senha_2.png" alt="Login no `arquivos` após a troca de senha" width="720"></p>
 
-<p align="center"><em>Figura 4.16: Login no `arquivos` após a troca de senha</em></p>
+<p align="center"><em>Figura 4.18: Login no `arquivos` após a troca de senha</em></p>
 
 > 🔎 **O que observar na figura:** Acesso aceito com a mesma senha nova.
 

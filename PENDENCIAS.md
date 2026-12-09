@@ -2,17 +2,6 @@
 
 O que ainda falta, e onde cada item entra. Procure no repositório por **[PREENCHER]** e **EVIDÊNCIA A INSERIR**.
 
-## Dados da VM `ldap` (rodar `coletar-vm.sh` nela)
-
-- `projeto-final.md`, seção 4.1: RAM, vCPU e disco da linha `ldap`.
-- `projeto-final.md`, seção 4.2: versão do `slapd`.
-- `anexos/anexo-d-netplan.md`: arquivo Netplan real do `ldap`.
-
-## Evidências de terminal a produzir
-
-- `tutorial/03-ldap.md`, seção 3.5.2: remoção do usuário `cicrano.souza` (`ldapmodify`, `ldapdelete` e consultas antes/depois).
-- `tutorial/04-login-unificado-sssd.md`, seção 4.5.3: como `matheus.nascimento`, `cat /etc/shadow` negado, `sudo ls /root` e `sudo -l`.
-- `tutorial/08-gateway-nat-encaminhamento.md`, seção 8.2: persistência do `ip_forward` e das regras do `iptables` após reinício (`/etc/sysctl.d`, `netfilter-persistent`).
 
 ## Evidências do computador do aluno (VPN ligada)
 

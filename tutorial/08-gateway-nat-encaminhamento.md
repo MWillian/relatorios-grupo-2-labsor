@@ -62,6 +62,18 @@ Resultado verificado no `gw` em 09/12/2026:
 net.ipv4.ip_forward = 1
 ```
 
+| Comando | O que mostra |
+|:--|:--|
+| `ip -br -4 addr` | Resume os endereços IPv4 das interfaces do `gw` |
+| `ip route` | Mostra as rotas, incluindo a rota padrão pela interface externa |
+| `sysctl net.ipv4.ip_forward` | Confirma que o encaminhamento de pacotes está ligado (`= 1`) |
+
+<p align="center"><img src="../imagens/aula9/verificacoes_gw_pt_1.png" alt="Interfaces, rota padrão e encaminhamento de pacotes no `gw`" width="720"></p>
+
+<p align="center"><em>Figura 8.1: Interfaces, rota padrão e encaminhamento de pacotes no `gw`</em></p>
+
+> 🔎 **O que observar na figura:** As interfaces WAN e LAN, a rota padrão via `ens160` e `net.ipv4.ip_forward = 1`.
+
 ### 8.2.2 Regras do `iptables`
 
 As regras reais do `gw` (saída completa do `iptables-save` no [Anexo E, seção E5](../anexos/anexo-e-clientes-e-servicos.md#e5-regras-do-gw-iptables-save)) e o que cada uma faz:
@@ -132,6 +144,17 @@ Chain FORWARD (policy DROP 77 packets, 4196 bytes)
 | **Política `FORWARD DROP`** | **Todo o resto é bloqueado.** Portanto, de fora só passam as portas 53, 80, 2222 e 445; `ldap` (389) e `bd` (3306) ficam inalcançáveis |
 
 `ctstate` (módulo `conntrack`) é o **estado da conexão**: `NEW` (primeiro pacote), `ESTABLISHED` (conexão em andamento), `RELATED` (conexão relacionada a outra) e `DNAT` (pacote cujo destino foi trocado por uma regra de encaminhamento).
+
+| Comando | O que mostra |
+|:--|:--|
+| `sudo iptables -L FORWARD -n -v` | Mostra as regras de encaminhamento, seus contadores e a política `DROP` |
+| `sudo iptables -t nat -L -n -v` | Mostra as regras NAT, incluindo `MASQUERADE` e os encaminhamentos DNAT das portas publicadas |
+
+<p align="center"><img src="../imagens/aula9/verificacoes_gw_pt_2.png" alt="Regras de firewall e NAT do `gw`" width="720"></p>
+
+<p align="center"><em>Figura 8.2: Regras de firewall e NAT do `gw`</em></p>
+
+> 🔎 **O que observar na figura:** A política `FORWARD DROP`, as cinco regras DNAT (53/UDP, 53/TCP, 80, 2222 e 445) e as regras `MASQUERADE`.
 
 ---
 
@@ -247,6 +270,17 @@ rtt min/avg/max/mdev = 39.779/39.787/39.795/0.008 ms
 ```
 
 O `ttl` da VM interna (53) é uma unidade menor que o do `gw` (54): o pacote atravessou **um salto a mais**, o próprio `gw`. O mesmo `ping` funcionou em todas as VMs coletadas (`ns1`, `ns2`, `www`, `bd`, `arquivos` e `gw`).
+
+| Comando | O que mostra |
+|:--|:--|
+| `ip -c route` | Exibe a tabela de rotas com cores; a rota padrão da VM interna deve apontar para `192.168.26.33` |
+| `ping -c 2 1.1.1.1` | Envia dois pacotes de teste ao IP público e informa se a VM alcança a internet |
+
+<p align="center"><img src="../imagens/aula9/teste_vm_ns1_NAT.png" alt="Rota padrão pelo `gw` e teste de conectividade externa no `ns1`" width="720"></p>
+
+<p align="center"><em>Figura 8.3: Rota pelo `gw` e conectividade externa no `ns1`</em></p>
+
+> 🔎 **O que observar na figura:** A rota padrão via `192.168.26.33` e as duas respostas do `ping`, sem perda de pacotes.
 
 ---
 
