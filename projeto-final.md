@@ -160,7 +160,7 @@ Para cada serviço, o tutorial registra **comando, saída e interpretação**. A
 | `www` | Apache, PHP, aplicação e SFTP | `10.26.2.111/24` | `192.168.26.36/28` | `www.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
 | `bd` | MariaDB | `10.26.2.112/24` | `192.168.26.37/28` | `bd.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
 | `arquivos` | Samba | `10.26.2.113/24` | `192.168.26.38/28` | `arquivos.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
-| `ldap` | OpenLDAP | `10.26.2.114/24` | `192.168.26.39/28` | `ldap.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
+| `ldap` | OpenLDAP | `10.26.2.114/24` | `192.168.26.39/28` | `ldap.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
 
 **Hardware comum às VMs** (coletado com `lscpu`, `free -h`, `df -h /` e `uname -r` em 09/12/2026):
 
