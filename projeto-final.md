@@ -1,8 +1,15 @@
-# Relatório Final — Serviços de Rede e Login Unificado
+# Infraestrutura de Serviços de Rede com Login Unificado: DNS, LDAP, Samba, Aplicação Web e SFTP em Ambiente Virtualizado
+
+**Projeto Final — Laboratório de Sistemas Operacionais e Redes (LSOR) · Grupo 2 · Turma `bsi-26-2` (2026.2)**
+
+**Navegação:** [1. Identificação](#1-identificação) · [2. Objetivos](#2-objetivos) · [3. Metodologia](#3-metodologia) · [4. Ambiente](#4-ambiente) · [5. Implementação](#5-implementação-tutorial-por-serviço) · [6. Testes](#6-testes-e-evidências) · [7. Problemas e soluções](#7-problemas-e-soluções) · [8. Considerações finais](#8-considerações-finais) · [Anexos](#anexos) · [Referências](#referências)
+
+---
 
 ## 1. Identificação
 
-* **Título da prática:** Implantação integrada de DNS, OpenLDAP, SSSD, Samba, MariaDB, Apache, PHP e SFTP
+* **Título do projeto:** Infraestrutura de Serviços de Rede com Login Unificado: DNS, LDAP, Samba, Aplicação Web e SFTP em Ambiente Virtualizado
+* **Disciplina:** Laboratório de Sistemas Operacionais e Redes (LSOR) — BSI, IFAL Campus Maceió
 * **Turma:** `bsi-26-2` (2026.2)
 * **Grupo:** Grupo 2
 * **Período das práticas:** 26/11/2026 a 30/11/2026
@@ -11,499 +18,286 @@
   * José Duda (`jose.duda`) — Matrícula: 2023002289
   * Daniel Costa (`daniel.costa`) — Matrícula: 2023002055
   * Mateus Santos (`mateus.santos`) — Matrícula: 2023000622
-  * `administrador` — Conta local de manutenção
+* **Superusuário local:** `administrador` (conta presente em todas as VMs; ver [módulo 1, seção 1.2](tutorial/01-preparacao-e-rede.md#12-o-superusuário-administrador))
 
 ---
 
-## 2. Objetivo
+## 2. Objetivos
 
-Construir e validar os serviços de rede do Grupo 2 em máquinas virtuais interligadas. A infraestrutura usa BIND9 para resolução DNS direta e reversa; OpenLDAP e SSSD para centralizar contas, autenticação e grupos; Samba para compartilhamento de arquivos; MariaDB e Apache/PHP para uma aplicação web em duas camadas; e SFTP para a publicação do site e para o acesso restrito do usuário `novato`.
+### 2.1 Objetivo geral
 
-Este relatório reúne o resultado das práticas das Aulas 09, 10 e 11. Para os registros detalhados de cada etapa, consulte [Aula_9.md](Aula_9.md), [Aula_10.md](Aula_10.md) e [Aula_11.md](Aula_11.md).
+Implementar uma infraestrutura de serviços de rede para uma pequena organização, em máquinas virtuais interligadas na rede privada `192.168.26.32/28`, com **autenticação centralizada (login unificado)**, utilizando as ferramentas **BIND9** (DNS), **OpenLDAP** (diretório de usuários), **SSSD** (integração das VMs ao diretório), **Samba** (compartilhamento de arquivos), **MariaDB** e **Apache/PHP** (aplicação web em duas camadas), **OpenSSH/SFTP** (transferência restrita de arquivos) e **iptables** (gateway, NAT e encaminhamento de portas).
+
+### 2.2 Objetivos específicos
+
+1. Configurar um DNS autoritativo com servidor **primário e secundário** (BIND9), com zonas direta e reversa, transferência de zona restrita ao secundário e encaminhamento de consultas externas.
+2. Criar um **diretório LDAP** (OpenLDAP) com unidades organizacionais, usuários e grupos POSIX (RFC 2307).
+3. Integrar as VMs ao diretório com **SSSD e PAM**, centralizando login, diretório pessoal e `sudo`, de modo que cada integrante tenha **uma única conta e senha** em todos os servidores.
+4. Compartilhar pastas por **Samba**, com permissões definidas pelo grupo do LDAP, e comparar o acesso por conta local com o acesso por conta unificada.
+5. Montar uma **aplicação web em duas camadas** (Apache + PHP no `www`, MariaDB no `bd`), publicada por SFTP e com área administrativa autenticada no LDAP.
+6. Restringir o usuário `novato` a **SFTP em uma pasta isolada** (*chroot*), sem terminal.
+7. Colocar a rede do grupo atrás de um **gateway** com NAT, encaminhamento de portas e firewall, publicando apenas os serviços necessários.
+8. **Testar cada serviço** e documentar o procedimento e as evidências em forma de tutorial.
 
 ---
 
-## 3. Ambiente
+## 3. Metodologia
 
-* **Infraestrutura:** VMs do Grupo 2 no ambiente virtualizado vSphere/VMware, acessadas por VPN.
-* **Sistema operacional:** Ubuntu Server. O relatório da Aula 09 registra 22.04 LTS; as capturas das Aulas 10 e 11 identificam Ubuntu 26.04.1 LTS. A versão exata em cada VM deve ser confirmada na apresentação.
-* **Domínio:** `grupo2.bsi-26-2.maceio.lab`
-* **Sub-rede privada:** `192.168.26.32/28` (máscara `255.255.255.240`, broadcast `192.168.26.47`)
-* **Interfaces observadas na Aula 09:** `ens160` para gerenciamento/WAN e `ens192` para a LAN do grupo.
-* **Conta local de contingência:** `administrador`, mantida nas VMs.
+### 3.1 Abordagem
 
-| VM | IP LAN | Função |
-|:--|:--|:--|
-| `gw` | `192.168.26.33` | Gateway, NAT e roteamento |
-| `ns1` | `192.168.26.34` | DNS primário BIND9 |
-| `ns2` | `192.168.26.35` | DNS secundário BIND9 |
-| `www` | `192.168.26.36` | Apache, PHP, aplicação e SFTP |
-| `bd` | `192.168.26.37` | MariaDB |
-| `arquivos` | `192.168.26.38` | Samba e arquivos do grupo |
-| `ldap` | `192.168.26.39` | OpenLDAP |
-| `cliente` | `192.168.26.40` | Cliente de testes |
-
-O diretório LDAP usa a base `dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab`. O grupo POSIX dos integrantes é `lsor-g2` (GID `10000`); `novato` pertence a `sftpusers` (GID `10001`).
-
-### Topologia lógica
+O projeto foi desenvolvido de forma **incremental e em camadas**: cada serviço só é configurado depois que o anterior foi testado, porque há dependências entre eles. A prática foi documentada em três relatórios de aula (Aulas 9, 10 e 11), e este documento os reúne em um **tutorial modular**, um módulo por serviço.
 
 ```mermaid
 flowchart LR
-    C["cliente<br/>192.168.26.40"] --> DNS["ns1 / ns2<br/>DNS"]
-    C --> WEB["www<br/>192.168.26.36<br/>Apache + PHP + SFTP"]
-    WEB --> DB["bd<br/>192.168.26.37<br/>MariaDB"]
-    WEB --> LDAP["ldap<br/>192.168.26.39<br/>OpenLDAP"]
-    ARQ["arquivos<br/>192.168.26.38<br/>Samba"] --> LDAP
-    WEB --> LDAP
-    GW["gw<br/>192.168.26.33<br/>Gateway/NAT"] --- C
+    A["1. Preparação<br/>hostnames e rede"] --> B["2. DNS<br/>BIND9"]
+    B --> C["3. LDAP<br/>usuários e grupos"]
+    C --> D["4. Login unificado<br/>SSSD, PAM, sudo"]
+    D --> E["5. Samba"]
+    D --> F["6. Banco e web"]
+    D --> G["7. SFTP restrito"]
+    E --> H["8. Gateway, NAT<br/>e portas"]
+    F --> H
+    G --> H
+    H --> I["9. Testes<br/>integrados"]
 ```
 
+| Passo | Serviço | Depende de | Módulo |
+|:--:|:--|:--|:--|
+| 1 | Preparação: hostnames, `/etc/hosts` e Netplan | — | [1](tutorial/01-preparacao-e-rede.md) |
+| 2 | DNS primário e secundário | Passo 1 | [2](tutorial/02-dns-bind9.md) |
+| 3 | Servidor LDAP | DNS (o LDAP é acessado por nome) | [3](tutorial/03-ldap.md) |
+| 4 | Login unificado nas VMs | LDAP | [4](tutorial/04-login-unificado-sssd.md) |
+| 5 | Servidor de arquivos (Samba) | Login unificado | [5](tutorial/05-samba.md) |
+| 6 | Banco de dados e servidor web | Login unificado | [6](tutorial/06-banco-de-dados-e-web.md) |
+| 7 | SFTP restrito | Login unificado | [7](tutorial/07-sftp-restrito.md) |
+| 8 | Gateway, NAT e encaminhamento de portas | Todos os serviços testados | [8](tutorial/08-gateway-nat-encaminhamento.md) |
+| 9 | Testes integrados | Todos | [9](tutorial/09-testes-integrados.md) |
+
+**Como cada módulo está escrito.** Todos seguem a mesma estrutura: (1) conceitos do serviço; (2) o que será feito e **por quê**; (3) **arquivo alterado, com a localização** (caminho completo); (4) o comando ou a configuração, **com explicação de cada parte e de cada opção**; (5) validação; (6) testes com a interpretação do resultado; (7) problemas encontrados. Arquivos grandes ficam nos [anexos](#anexos), em Markdown.
+
+### 3.2 Requisitos do projeto
+
+#### Servidores
+
+| Quantidade | Servidores | Função |
+|:--:|:--|:--|
+| **7 VMs** | `gw`, `ns1`, `ns2`, `www`, `bd`, `arquivos`, `ldap` | Uma VM por função (ver [tabela do ambiente](#4-ambiente)) |
+| 1 | `cliente` (`192.168.26.40`) | Cliente de testes. ⚠️ **CONFERIR:** o enunciado de migração diz que o cliente de testes é o computador do aluno na VPN, mas o IP `.40` aparece na zona DNS de teste e no banco; confirmar se existe uma VM `cliente` e ajustar este item |
+
+#### Usuários e grupos
+
+| Conta | Onde existe | Grupo | Função |
+|:--|:--|:--|:--|
+| `matheus.nascimento`, `jose.duda`, `mateus.santos`, `daniel.costa` | LDAP | `lsor-g2` (GID 10000) | Integrantes: SSH, `sudo`, Samba, `/admin` do site, envio do site por SFTP |
+| `novato` | LDAP | `sftpusers` (GID 10001) | **Só SFTP**, numa pasta isolada; sem terminal e sem `sudo` |
+| `administrador` | **Local**, em todas as VMs | `sudo` | **Superusuário** de manutenção; não depende do LDAP |
+| `cn=admin` | Servidor LDAP | — | Administra o diretório (cria e altera entradas) |
+| `siteapp` | MariaDB | — | Conta da aplicação: só entra a partir do `www` e só no banco `projeto` |
+
+Total: **5 contas no LDAP** (4 integrantes + `novato`), **2 grupos POSIX** e **1 superusuário local**. Os critérios de cada conta estão no [módulo 3](tutorial/03-ldap.md#critérios-de-cada-usuário).
+
+#### Rede e topologia
+
+* **Endereçamento:** sub-rede privada `192.168.26.32/28` (14 endereços utilizáveis), domínio `grupo2.bsi-26-2.maceio.lab`; cada VM tem IP fixo na LAN do grupo.
+* **Topologia (física/virtual): estrela.** Todas as VMs se ligam a um mesmo comutador virtual (segmento da LAN do grupo); o `gw` é o ponto de saída para a rede externa.
+* **Topologia lógica:** uma única **rede IP `/28`** (um domínio de *broadcast*), em que as VMs se comunicam diretamente entre si, com o `gw` como rota padrão para tudo o que está fora da sub-rede.
+* **Arquitetura de camadas de aplicação:** **duas camadas** na aplicação web (apresentação e lógica em `www`; dados em `bd`), apoiadas por **serviços de infraestrutura** compartilhados (DNS, LDAP) usados por todos os demais.
+* **Serviços publicados fora da rede interna** (fase do `gw`): DNS (53), web (80), SFTP/SSH do `www` (2222) e Samba (445). `ldap`, `bd` e `ns2` ficam **somente na rede interna**.
+
+```mermaid
+flowchart TB
+    EXT["Rede externa 10.26.2.0/24<br/>(VPN e internet)"]
+    GW["gw<br/>WAN 10.26.2.108 / LAN 192.168.26.33"]
+    EXT --- GW
+    SW(("comutador virtual<br/>192.168.26.32/28"))
+    GW --- SW
+    SW --- NS1["ns1 .34<br/>DNS primário"]
+    SW --- NS2["ns2 .35<br/>DNS secundário"]
+    SW --- WWW["www .36<br/>Apache + PHP + SFTP"]
+    SW --- BD["bd .37<br/>MariaDB"]
+    SW --- ARQ["arquivos .38<br/>Samba"]
+    SW --- LDAP["ldap .39<br/>OpenLDAP"]
+```
+
+```mermaid
+flowchart LR
+    U["Integrante<br/>uma conta e uma senha"] --> SSH["SSH e sudo<br/>em todas as VMs"]
+    U --> ARQ["arquivos<br/>pasta do grupo (Samba)"]
+    U --> WWW["www<br/>SFTP e área /admin"]
+    SSH --> LDAP["ldap — 192.168.26.39<br/>dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab"]
+    ARQ --> LDAP
+    WWW --> LDAP
+```
+
+### 3.3 Coleta de evidências
+
+Para cada serviço, o tutorial registra **comando, saída e interpretação**. As capturas de tela são inseridas com **largura padronizada** (720 px) e uma legenda, seguida de **"O que observar na figura"** e, quando necessário, da explicação do que o comando faz.
+
 ---
 
-## 4. Procedimento
+## 4. Ambiente
 
-### 4.1. Preparação da rede e DNS
+* **Infraestrutura:** VMs do Grupo 2 em ambiente virtualizado vSphere/VMware (servidor do LabRedes), acessadas por **VPN** e SSH.
+* **Sistema operacional:** Ubuntu Server (modo texto, sem interface gráfica). Os registros divergem: a Aula 9 indica **22.04 LTS** e as capturas das Aulas 10 e 11 mostram **26.04.1 LTS**.
+  > ⚠️ **CONFERIR:** rodar `lsb_release -a` em cada VM e registrar a versão real na tabela abaixo.
+* **Domínio:** `grupo2.bsi-26-2.maceio.lab`
+* **Rede interna:** `192.168.26.32/28` (máscara `255.255.255.240`, *broadcast* `192.168.26.47`)
+* **Rede externa:** `10.26.2.0/24` (gerenciamento por SSH e acesso pela VPN)
+* **Placas de rede (todas as VMs):** `ens160` (externa) e `ens192` (LAN do grupo)
+* **Encaminhadores DNS externos:** `172.20.0.10` e `172.20.0.11`
+* **Base LDAP:** `dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab`
+* **Superusuário local:** `administrador`
 
-Foram definidos os hostnames FQDN das VMs, limpos os mapeamentos estáticos entre máquinas em `/etc/hosts` e configurados os endereços e resolvedores no Netplan. O `gw` manteve o encaminhamento e NAT da rede do grupo.
+### 4.1 Características das máquinas virtuais
 
-No `ns1`, foi instalado o BIND9 e configuradas as opções de consulta, recursão e encaminhamento. Foram declaradas as zonas direta `grupo2.bsi-26-2.maceio.lab` e reversa `26.168.192.in-addr.arpa`, com registros A e PTR para as VMs. O `ns2` foi configurado como secundário; a transferência de zona e as notificações foram autorizadas no primário. As zonas foram validadas e o serviço iniciado.
+| VM | Função | `ens160` (externa) | `ens192` (LAN) | FQDN | SO | RAM | vCPU | Disco |
+|:--|:--|:--|:--|:--|:--|:--|:--|:--|
+| `gw` | Gateway, NAT e firewall | `10.26.2.108/24` | `192.168.26.33/28` | `gw.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
+| `ns1` | DNS primário (BIND9) | `10.26.2.109/24` | `192.168.26.34/28` | `ns1.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
+| `ns2` | DNS secundário (BIND9) | `10.26.2.110/24` | `192.168.26.35/28` | `ns2.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
+| `www` | Apache, PHP, aplicação e SFTP | `10.26.2.111/24` | `192.168.26.36/28` | `www.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
+| `bd` | MariaDB | `10.26.2.112/24` | `192.168.26.37/28` | `bd.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
+| `arquivos` | Samba | `10.26.2.113/24` | `192.168.26.38/28` | `arquivos.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
+| `ldap` | OpenLDAP | `10.26.2.114/24` | `192.168.26.39/28` | `ldap.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
 
-### 4.2. Diretório LDAP e login unificado
+**Como obter os valores que faltam** (executar em cada VM e anexar uma captura):
 
-Na VM `ldap`, o OpenLDAP foi configurado com a base do domínio do grupo. Foram criadas as unidades organizacionais de usuários e grupos, as contas POSIX dos integrantes e de `novato`, e os grupos `lsor-g2` e `sftpusers`. As senhas foram armazenadas como hashes no diretório; nenhuma credencial é incluída neste relatório.
+```bash
+lsb_release -d        # sistema operacional e versão
+free -h               # memória RAM total (linha Mem:)
+nproc                 # número de vCPUs
+df -h /               # tamanho e uso do disco
+uname -r              # versão do kernel
+```
 
-Nas VMs clientes, o SSSD foi configurado para consultar o LDAP por DNS, e PAM foi ajustado para criar o diretório pessoal no primeiro login. As contas locais dos integrantes foram removidas para evitar conflito com as identidades centralizadas. A conta `administrador` foi mantida como contingência, e o grupo `lsor-g2` recebeu permissão de `sudo`.
+> Os dados de RAM, vCPU e disco **não constam em nenhum dos relatórios** nem no repositório da disciplina; por isso estão marcados para preenchimento em vez de estimados.
 
-### 4.3. Compartilhamento Samba
+### 4.2 Versões dos serviços
 
-Na VM `arquivos`, foram preparados dois compartilhamentos:
-
-| Compartilhamento | Caminho | Acesso |
+| Serviço | Pacote | Onde |
 |:--|:--|:--|
-| `publico` | `/srv/arquivos/publico` | Leitura pública; escrita permitida ao grupo `lsor-g2` |
-| `grupo2` | `/srv/arquivos/grupo2` | Integrantes do grupo `lsor-g2` |
+| DNS | `bind9` | `ns1`, `ns2` |
+| Diretório | `slapd`, `ldap-utils` | `ldap` |
+| Login unificado | `sssd-ldap`, `libnss-sss`, `libpam-sss` | `gw`, `ns1`, `ns2`, `www`, `bd`, `arquivos` |
+| Arquivos | `samba`, `smbclient` | `arquivos` |
+| Banco | `mariadb-server` | `bd` |
+| Web | `apache2`, `php`, `libapache2-mod-php`, `php-mysql` | `www` |
 
-Os diretórios do grupo receberam permissões compatíveis com o bit setgid para preservar o grupo nos arquivos criados. As contas dos integrantes foram adicionadas ao banco de senhas do Samba. A conta local temporária `visitante`, usada para comparar o acesso sem LDAP, foi removida ao final da prática.
-
-### 4.4. Banco de dados e aplicação web
-
-Na VM `bd`, a execução de `mariadb-secure-installation` removeu usuários anônimos, o banco de teste e o acesso remoto de `root`. O arquivo `criar-banco.sql` criou o banco `projeto`, as tabelas `grupo`, `aluno` e `host` e o usuário `siteapp`, com acesso somente a partir do servidor web (`192.168.26.36`) e apenas às operações necessárias. A senha de exemplo do arquivo deve ser substituída antes da execução. O MariaDB foi configurado para escutar em `192.168.26.37`. Na VM `www`, foram instalados Apache, PHP e o driver MariaDB para PHP. As saídas e o conteúdo do script estão documentados na [seção 4.1 do relatório da Aula 11](Aula_11.md#41-configuração-do-mariadb-na-vm-bd).
-
-O site foi enviado da VM `bd` para o `www` por SFTP com a conta LDAP `matheus.nascimento`. O *virtual host* `www.grupo2.bsi-26-2.maceio.lab` publica somente a pasta `public/`; a configuração da aplicação fica em `app/config.php`, fora da área pública. O caminho `/admin` usa autenticação LDAP e exige associação ao grupo `lsor-g2`.
-
-### 4.5. SFTP restrito
-
-No `www`, foi aplicada ao grupo `sftpusers` uma regra `Match Group` no SSH, com `ChrootDirectory` em `/srv/sftp/%u` e `ForceCommand internal-sftp`. Para `novato`, a raiz do *chroot* pertence a `root` e a subpasta `arquivos` permite o envio de arquivos. A configuração do SSH foi validada antes da reinicialização do serviço.
+> ⚠️ **CONFERIR:** preencher as versões (`apt policy <pacote>` ou `<programa> -V`) se o professor pedir.
 
 ---
 
-## 5. Testes e evidências
-
-As capturas abaixo foram reaproveitadas das práticas das Aulas 09, 10 e 11 e agrupadas por serviço. Os testes que ainda precisam de comprovação integrada estão listados na seção 6.
-
-### 5.1. Preparação das VMs e endereçamento — Aula 09
-
-#### Hostnames e `/etc/hosts`
-
-![Hostname do gateway](imagens/aula9/hostname-gw.png)  
-*Figura 5.1.1: Hostname do `gw`.*
-
-![/etc/hosts do gateway](imagens/aula9/etc_hosts_gw.png)  
-*Figura 5.1.2: `/etc/hosts` do `gw`.*
-
-![Hostname do ns1](imagens/aula9/hostname-ns1.png)  
-*Figura 5.1.3: Hostname do `ns1`.*
-
-![/etc/hosts do ns1](imagens/aula9/etc_hosts_ns1.png)  
-*Figura 5.1.4: `/etc/hosts` do `ns1`.*
-
-![Hostname do ns2](imagens/aula9/hostname-ns2.png)  
-*Figura 5.1.5: Hostname do `ns2`.*
-
-![/etc/hosts do ns2](imagens/aula9/etc_hosts_ns2.png)  
-*Figura 5.1.6: `/etc/hosts` do `ns2`.*
-
-![Hostname do www](imagens/aula9/hostname-www.png)  
-*Figura 5.1.7: Hostname do `www`.*
-
-![/etc/hosts do www](imagens/aula9/etc_hosts_www.png)  
-*Figura 5.1.8: `/etc/hosts` do `www`.*
-
-![Hostname do bd](imagens/aula9/hostname-db.png)  
-*Figura 5.1.9: Hostname do `bd`.*
-
-![/etc/hosts do bd](imagens/aula9/etc_hosts_bd.png)  
-*Figura 5.1.10: `/etc/hosts` do `bd`.*
-
-![Hostname do servidor de arquivos](imagens/aula9/hostname-arquivos.png)  
-*Figura 5.1.11: Hostname do servidor `arquivos`.*
-
-![/etc/hosts do servidor de arquivos](imagens/aula9/etc_hosts_arquivos.png)  
-*Figura 5.1.12: `/etc/hosts` do servidor `arquivos`.*
-
-![Hostname do ldap](imagens/aula9/hostname-ldap.png)  
-*Figura 5.1.13: Hostname do `ldap`.*
-
-![/etc/hosts do ldap](imagens/aula9/etc_hosts_ldap.png)  
-*Figura 5.1.14: `/etc/hosts` do `ldap`.*
-
-#### Netplan
-
-![Netplan do gateway](imagens/aula9/netplan_gw.png)  
-*Figura 5.1.15: Configuração de rede do `gw`.*
-
-![Netplan do ns1](imagens/aula9/netplan_ns1.png)  
-*Figura 5.1.16: Configuração de rede do `ns1`.*
-
-![Netplan do ns2](imagens/aula9/netplan_ns2.png)  
-*Figura 5.1.17: Configuração de rede do `ns2`.*
-
-![Netplan do www](imagens/aula9/netplan_www.png)  
-*Figura 5.1.18: Configuração de rede do `www`.*
-
-![Netplan do bd](imagens/aula9/netplan_bd.png)  
-*Figura 5.1.19: Configuração de rede do `bd`.*
-
-![Netplan do servidor de arquivos](imagens/aula9/netplan_arquivos.png)  
-*Figura 5.1.20: Configuração de rede do servidor `arquivos`.*
-
-![Netplan do ldap](imagens/aula9/netplan_ldap.png)  
-*Figura 5.1.21: Configuração de rede do `ldap`.*
-
-### 5.2. DNS BIND9 — configuração e validação
-
-![Opções globais do BIND9](imagens/aula9/arquivo_named.conf.options_ns1.png)  
-*Figura 5.2.1: Opções globais do BIND9 no primário.*
-
-![Zonas do BIND9](imagens/aula9/arquivo_named.conf.local_ns1.png)  
-*Figura 5.2.2: Declarações das zonas no `ns1`.*
-
-![Zona direta](imagens/aula9/arquivo_db.grupo2.png)  
-*Figura 5.2.3: Arquivo da zona direta do Grupo 2.*
-
-![Zona reversa](imagens/aula9/arquivo_db.192.168.26.png)  
-*Figura 5.2.4: Arquivo da zona reversa.*
-
-![Validação e inicialização do BIND9](imagens/aula9/validacao_inicializacao_named.png)  
-*Figura 5.2.5: Validação da configuração e inicialização do serviço `named`.*
-
-### 5.3. DNS — resolução, redundância e atualização das zonas
-
-![Consulta direta no ns1](imagens/aula9/comando_dig_para_www_no_ns1.png)  
-*Figura 5.3.1: Consulta direta do nome `www` no servidor primário.*
-
-![Consulta direta no ns2](imagens/aula9/comando_dig_short_www_no_ns2.png)  
-*Figura 5.3.2: Consulta ao servidor secundário.*
-
-![Resposta autoritativa consultada do ldap](imagens/aula9/comando_dig_do_ldap_para_www_aparecendo_flags.png)  
-*Figura 5.3.3: Consulta com a flag autoritativa `aa`.*
-
-![Resolução por nome curto](imagens/aula9/comando_dig_short_ldap.png)  
-*Figura 5.3.4: Resolução do nome curto `ldap`.*
-
-![Consulta reversa de ldap](imagens/aula9/coamndo_dig_pesquisa_reversa_ldap.png)  
-*Figura 5.3.5: Resolução reversa do endereço do `ldap`.*
-
-![Sincronismo SOA](imagens/aula9/comando_dig_soa_resposta_identica_ns1_ns2.png)  
-*Figura 5.3.6: Serial SOA correspondente entre `ns1` e `ns2`.*
-
-![Failover do DNS](imagens/aula9/comando_dig_com_named_do_ns1_desativado.png)  
-*Figura 5.3.7: Consulta DNS durante a parada do `named` no primário.*
-
-![Consulta externa via encaminhadores](imagens/aula9/comando_dig_para_google_retornando_ip_externo.png)  
-*Figura 5.3.8: Resolução de domínio externo por encaminhamento.*
-
-![Inclusão do registro de teste](imagens/aula9/adicionando_linha_teste_db.grupo2.png)  
-*Figura 5.3.9: Alteração da zona direta e do serial SOA.*
-
-![Recarga da zona](imagens/aula9/teste_db_grupo_2_reiniciando_rndc.png)  
-*Figura 5.3.10: Validação e recarga da zona com `rndc`.*
-
-![Transferência da zona para ns2](imagens/aula9/teste_db_grupo_2_journal_ctl.png)  
-*Figura 5.3.11: Log de notificação e transferência de zona no servidor secundário.*
-
-![Consulta do registro de teste](imagens/aula9/teste_db_grupo_2_dig_ldap_retornando_40.png)  
-*Figura 5.3.12: Consulta do registro temporário diretamente no `ns2`.*
-
-![Remoção do registro de teste](imagens/aula9/finalizacao_teste_db_novo_serial.png)  
-*Figura 5.3.13: Remoção do registro temporário e incremento final do serial.*
-
-#### Conectividade e consultas entre VMs
-
-![Ping do bd para o gateway](imagens/aula9/ping_c_db_gw.png)  
-*Figura 5.3.14: Conectividade por nome curto de `bd` para `gw`.*
-
-![Ping do www para ns1](imagens/aula9/ping_c_www_ns1.png)  
-*Figura 5.3.15: Conectividade de `www` para `ns1`.*
-
-![Ping do ldap para ns2](imagens/aula9/ping_c_ldap_ns2.png)  
-*Figura 5.3.16: Conectividade de `ldap` para `ns2`.*
-
-![Ping do servidor de arquivos para ldap](imagens/aula9/ping_c_arquivos_ldap.png)  
-*Figura 5.3.17: Conectividade do servidor `arquivos` para `ldap`.*
-
-![Consulta de bd para gateway](imagens/aula9/dig_db_gw.png)  
-*Figura 5.3.18: Consulta DNS de `bd` para `gw`.*
-
-![Consulta de arquivos para ns1](imagens/aula9/dig_arquivos_ns1.png)  
-*Figura 5.3.19: Consulta DNS de `arquivos` para `ns1`.*
-
-![Consulta de ldap para ns2](imagens/aula9/dig_ldap_ns2.png)  
-*Figura 5.3.20: Consulta DNS de `ldap` para `ns2`.*
-
-![Consulta de ns2 para www](imagens/aula9/dig_ns2_www.png)  
-*Figura 5.3.21: Consulta DNS de `ns2` para `www`.*
-
-![Consulta de arquivos para bd](imagens/aula9/dig_arquivos_bd.png)  
-*Figura 5.3.22: Consulta DNS de `arquivos` para `bd`.*
-
-![Consulta de ns1 para arquivos](imagens/aula9/dig_ns1_arquivos.png)  
-*Figura 5.3.23: Consulta DNS de `ns1` para `arquivos`.*
-
-![Consulta de ns1 para ldap](imagens/aula9/dig_ns1_ldap.png)  
-*Figura 5.3.24: Consulta DNS de `ns1` para `ldap`.*
-
-![Reversa de www para gateway](imagens/aula9/dig_reverso_www_gw.png)  
-*Figura 5.3.25: Consulta reversa do endereço do gateway.*
-
-![Reversa de bd para ns1](imagens/aula9/dig_reverso_bd_ns1.png)  
-*Figura 5.3.26: Consulta reversa do endereço do `ns1`.*
-
-![Reversa de ldap para ns2](imagens/aula9/dig_short_ldap_ns2.png)  
-*Figura 5.3.27: Consulta reversa do endereço do `ns2`.*
-
-![Reversa de ns1 para ldap](imagens/aula9/dig_short_ns1_ldap.png)  
-*Figura 5.3.28: Consulta reversa do endereço do `ldap`.*
-
-### 5.4. OpenLDAP e login unificado — Aula 10
-
-![Configuração inicial do OpenLDAP](imagens/aula10/pergunta1_reconfiguracao_ldap.png)  
-*Figura 5.4.1: Opção para configurar o serviço OpenLDAP.*
-
-![Domínio da base LDAP](imagens/aula10/pergunta2_reconfiguracao_ldap.png)  
-*Figura 5.4.2: Domínio DNS usado para a base do diretório.*
-
-![Organização LDAP](imagens/aula10/pergunta3_reconfiguracao_ldap.png)  
-*Figura 5.4.3: Nome da organização do diretório.*
-
-![Definição da senha LDAP](imagens/aula10/pergunta4_reconfiguracao_ldap.png)  
-*Figura 5.4.4: Definição da senha administrativa; o valor não é exposto.*
-
-![Confirmação da senha LDAP](imagens/aula10/pergunta5_reconfiguracao_ldap.png)  
-*Figura 5.4.5: Confirmação da senha administrativa.*
-
-![Migração da base LDAP](imagens/aula10/pergunta6_reconfiguracao_ldap.png)  
-*Figura 5.4.6: Migração da base anterior do diretório.*
-
-![Resultado da configuração LDAP](imagens/aula10/saída_reconfiguracao_ldap.png)  
-*Figura 5.4.7: Saída da configuração do diretório.*
-
-![Inclusão de entradas no LDAP](imagens/aula10/comando_ldapadd.png)  
-*Figura 5.4.8: Inclusão de usuários e grupos no diretório.*
-
-![Consulta geral ao LDAP](imagens/aula10/consulta_ldapsearch_geral.png)  
-*Figura 5.4.9: Consulta geral às entradas LDAP.*
-
-![Consulta da conta Matheus](imagens/aula10/consulta_teste_conta_matheus.nascimento.png)  
-*Figura 5.4.10: Consulta dos atributos da conta `matheus.nascimento`.*
-
-![Consulta de contas POSIX](imagens/aula10/consulta1_ldapsearch_contas_posix.png)  
-*Figura 5.4.11: Consulta dos usuários POSIX.*
-
-![Consulta de membros do grupo LDAP](imagens/aula10/consulta2_ldapsearch_membros_grupo.png)  
-*Figura 5.4.12: Membros do grupo `lsor-g2`.*
-
-![Autenticação e listagem LDAP](imagens/aula10/saida_lista_ldap_e_ldapwhoami.png)   
-*Figura 5.4.13: Listagem de contas e autenticação LDAP.*
-
-![Autenticação LDAP de José Duda](imagens/aula10/consulta_usuario_jose_duda_ldapwhoami.png)  
-*Figura 5.4.14: Autenticação de `jose.duda` por `ldapwhoami`.*
-
-![Cadastro de usuário adicional](imagens/aula10/saida_cadastro_novo_usuario.png)  
-*Figura 5.4.15: Saída do cadastro de uma conta adicional.*
-
-![LDIF de alteração do grupo](imagens/aula10/conteudo_arquivo_adicionar_membro_cicrano.png)  
-*Figura 5.4.16: LDIF para adicionar um membro ao grupo.*
-
-![Resultado de ldapmodify](imagens/aula10/saida_ldapmodify_usuario_cicrano.png)  
-*Figura 5.4.17: Alteração de membro do grupo por `ldapmodify`.*
-
-![Consulta da conta adicional](imagens/aula10/consulta_ldapsearch_exibindo_usuario_cicrano.png)  
-*Figura 5.4.18: Consulta que confirma a conta adicional.*
-
-![Remoção de conta local](imagens/aula10/remocao_usuario_local.png)  
-*Figura 5.4.19: Remoção de contas locais dos integrantes.*
-
-![Verificação de contas no gateway](imagens/aula10/saida_remocao_usuarios_locais_gw.png)  
-*Figura 5.4.20: Verificação das contas remanescentes no `gw`.*
-
-#### SSSD, SSH e permissões
-
-![Configuração do SSSD no www](imagens/aula10/conteudo_arquivo_sssd.conf_vm_www.png)  
-*Figura 5.4.19: Configuração `sssd.conf` no servidor web.*
-
-![Reinicialização do SSSD](imagens/aula10/comandos_reinicializacao_sssd.png)  
-*Figura 5.4.20: Reinicialização do SSSD após configuração.*
-
-![Regra sudo do grupo LDAP](imagens/aula10/comando_mudanca_permissao_lsor-g2.png)  
-*Figura 5.4.21: Regra de `sudo` para `lsor-g2`.*
-
-![Autenticação por senha no SSH](imagens/aula10/comando_ativacao_autenticacao_por_senha.png)  
-*Figura 5.4.22: Habilitação e validação da autenticação por senha no SSH.*
-
-![Verificações SSSD no ns1](imagens/aula10/prints_exigencias_vm_ns1.png)  
-*Figura 5.4.23: Verificações de identidade no `ns1`.*
-
-![Verificações SSSD no www](imagens/aula10/prints_exigencias_vm_www.png)  
-*Figura 5.4.24: Verificações de identidade no `www`.*
-
-![Verificações SSSD no servidor de arquivos](imagens/aula10/prints_exigencias_vm_arquivos.png)  
-*Figura 5.4.25: SSSD, regra de `sudo` e consultas no servidor `arquivos`.*
-
-![Login SSH no www](imagens/aula10/acesso_ssh_vm_www_usuario_matheus.png)  
-*Figura 5.4.26: Login LDAP de `matheus.nascimento` no `www`.*
-
-![Login SSH no bd](imagens/aula10/acesso_vm_bd_usuario_jose_duda.png)  
-*Figura 5.4.27: Login LDAP de `jose.duda` no `bd`.*
-
-![Restrição de shell para novato](imagens/aula10/tentativa_login_usuario_novato_negado.png)  
-*Figura 5.4.28: A conta `novato` não recebe uma sessão interativa.*
-
-![Alteração de senha LDAP](imagens/aula10/print_exigencia_troca_de_senha_ldap.png)  
-*Figura 5.4.29: Alteração de senha com `ldappasswd`; a senha não é exibida.*
-
-![Login no www após troca de senha](imagens/aula10/acesso_ssh_apos_mudanca_de_senha.png)  
-*Figura 5.4.30: Teste de autenticação no `www` após a troca de senha.*
-
-![Login no arquivos após troca de senha](imagens/aula10/acesso_ssh_apos_mudanca_de_senha_2.png)  
-*Figura 5.4.31: Teste de autenticação no `arquivos` com a senha atualizada.*
-
-![Verificação de sessão e sudo](imagens/aula10/deslogando_da_vm.png)  
-*Figura 5.4.32: Verificação de identidade e permissões de `sudo`.*
-
-### 5.5. Samba — configuração e testes
-
-![Criação da conta local visitante](imagens/aula10/criacao_de_usuario_visitante_para_samba_sem_login_unificado.png)  
-*Figura 5.5.1: Conta local `visitante` e diretório inicial.*
-
-![Cadastro de visitante no Samba](imagens/aula10/adicao_de_usuario_visitante_no_samba_sem_login_unificado.png)  
-*Figura 5.5.2: Inclusão da conta no banco de senhas do Samba.*
-
-![smb.conf sem login unificado](imagens/aula10/conteudo_arquivo_smb.conf_sem_login_unificado.png)  
-*Figura 5.5.3: Configuração inicial do compartilhamento local.*
-
-![Validação inicial do Samba](imagens/aula10/comando_testparm_sem_erros_sem_login_unificado.png)  
-*Figura 5.5.4: Validação de sintaxe com `testparm`.* 
-
-![Teste do Samba com visitante](imagens/aula10/teste_samba_vm_bd_sem_login_unificado.png)  
-*Figura 5.5.5: Acesso ao compartilhamento local e teste da conta `visitante`.*
-
-![Criação das pastas Samba do projeto](imagens/aula10/criacao_pastas_login_unificado.png)  
-*Figura 5.5.6: Criação e permissões das pastas de compartilhamento.*
-
-![smb.conf com login unificado](imagens/aula10/arquivo_smb.conf_login_unificado.png)  
-*Figura 5.5.7: Compartilhamentos finais `publico` e `grupo2`.*
-
-![Cadastro de contas no Samba e testparm](imagens/aula10/cadastro_integrantes_smb_e_testparm.png)  
-*Figura 5.5.8: Cadastro das contas dos integrantes e validação da configuração.*
-
-![Testes Samba com login unificado](imagens/aula10/testes_vm_bd_samba_login_unificado.png)  
-*Figura 5.5.9: Evidência dos testes do Samba com as contas do projeto.*
-
-### 5.6. MariaDB, aplicação web, LDAP e SFTP — Aula 11
-
-![bind-address do MariaDB](imagens/aula11/conteudo_arquivo_50-cnf.png)  
-*Figura 5.6.1: Endereço de escuta do MariaDB no `bd`.*
-
-![Conexão do www ao MariaDB](imagens/aula11/teste_de_rede_ate_o_banco.png)  
-*Figura 5.6.2: Consulta ao banco a partir do servidor web.*
-
-![Usuário siteapp e porta MariaDB](imagens/aula11/saida_consulta_mysqluser.png)  
-*Figura 5.6.3: MariaDB escutando na rede e usuário `siteapp` associado ao IP do `www`.*
-
-![Envio do site por SFTP](imagens/aula11/movendo_arquivos_via_sftp.png)  
-*Figura 5.6.4: Envio do site e do arquivo do *virtual host* ao `www`.*
-
-![Configuração da aplicação](imagens/aula11/arquivos_config.php.png)  
-*Figura 5.6.5: `config.php`; o valor da senha está oculto.*
-
-![Permissões da aplicação](imagens/aula11/configuracao_do_config.php_e_mudanca_de_permissao.png)  
-*Figura 5.6.6: Configuração da aplicação e permissões dos arquivos.*
-
-![Configuração do virtual host](imagens/aula11/saida_virtual_host.png)  
-*Figura 5.6.7: *Virtual host* e autenticação LDAP da área `/admin`.*
-
-![Virtual host ativo](imagens/aula11/saida_comando_apache2ctl-s.png)  
-*Figura 5.6.8: Saída de `apache2ctl -S`.*
-
-![Testes HTTP da aplicação](imagens/aula11/testes_da_aplicacao.png)  
-*Figura 5.6.9: Resposta da aplicação, autenticação LDAP em `/admin` e tentativa não autorizada.*
-
-![Dados cadastrados no MariaDB](imagens/aula11/consulta_banco_mariadb_aluno.png)  
-*Figura 5.6.10: Consulta às tabelas de integrantes e máquinas no banco.*
-
-![Configuração do SFTP restrito](imagens/aula11/conteudo_arquivo_sshd_config.png)  
-*Figura 5.6.11: Regra `Match Group sftpusers` no SSH.*
-
-![Permissões do chroot de novato](imagens/aula11/comandos_alteracao_permissao_novato_sshd.png)  
-*Figura 5.6.12: Criação da pasta restrita e validação/reinicialização do SSH.*
-
-![Teste SFTP de novato](imagens/aula11/teste_vm_notavo_sftp.png)  
-*Figura 5.6.13: Conexão SFTP e bloqueio de sessão SSH interativa para `novato`.*
-
-![Teste SFTP e confinamento de novato](imagens/aula11/teste-sftp-novato.png)
-
-*Figura 5.6.14: A partir do `bd`, sessão SFTP iniciada na raiz confinada, listagem de `arquivos`, envio de arquivo e tentativa de acesso a `/etc`.*
-
-![Arquivo enviado por novato no www](imagens/aula11/arquivo_novato_em_www.png)
-
-*Figura 5.6.15: Confirmação no `www` do arquivo recebido em `/srv/sftp/novato/arquivos`, com proprietário `novato` e grupo `sftpusers`.*
+## 5. Implementação (tutorial por serviço)
+
+Cada módulo é independente, traz a explicação do serviço e os comandos passo a passo, e tem links de navegação (anterior, índice e próximo) no topo e no fim.
+
+| Módulo | Conteúdo | Arquivos de apoio |
+|:--|:--|:--|
+| [**1. Preparação e rede**](tutorial/01-preparacao-e-rede.md) | Superusuário `administrador`, hostnames, `/etc/hosts`, Netplan | [Anexo D — Netplan](anexos/anexo-d-netplan.md) |
+| [**2. DNS (BIND9)**](tutorial/02-dns-bind9.md) | Conceitos, `ns1`/`ns2`, zonas, validação, testes com `dig` (flags, `+search`, `+short`, `-x`), failover, transferência de zona | [Anexo C — BIND9](anexos/anexo-c-bind9.md) |
+| [**3. LDAP**](tutorial/03-ldap.md) | O que é LDAP, `objectClass`, LDIF, critérios de cada usuário, `ldapadd`, `ldapsearch`, `ldapmodify`, **remoção de usuário**, `ldappasswd` | [Anexo A — LDIF](anexos/anexo-a-ldif.md) |
+| [**4. Login unificado (SSSD)**](tutorial/04-login-unificado-sssd.md) | NSS, PAM, SSSD, remoção das contas locais, `sssd.conf`, `sudo` (`ALL=(ALL:ALL) ALL` explicado), SSH, o que cada usuário pode e não pode fazer | [Anexo E — Clientes e serviços](anexos/anexo-e-clientes-e-servicos.md) |
+| [**5. Samba**](tutorial/05-samba.md) | O que é compartilhamento de arquivos (SMB), antes/depois do `smb.conf`, permissões e setgid, testes, **Explorador do Windows** | [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e2-etcsambasmbconf) |
+| [**6. Banco de dados e web**](tutorial/06-banco-de-dados-e-web.md) | MariaDB, **estrutura do banco**, usuário `siteapp`, Apache, PHP, *virtual host*, LDAP em `/admin`, **acesso pelo navegador no host** | [Anexo B — Banco](anexos/anexo-b-banco-de-dados.md), [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e3-virtual-host-do-apache) |
+| [**7. SFTP restrito**](tutorial/07-sftp-restrito.md) | *chroot*, `Match Group`, `internal-sftp`, permissões da raiz do *chroot* | [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e4-regra-de-sftp-restrito-no-sshd_config) |
+| [**8. Gateway, NAT e portas**](tutorial/08-gateway-nat-encaminhamento.md) | `ip_forward`, `MASQUERADE`, **encaminhamento de portas (DNAT)**, firewall, **modificações no Netplan**, *views* de DNS | [Anexo D](anexos/anexo-d-netplan.md#d2-fase-com-a-rede-atrás-do-gw), [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e5-regras-do-gw-iptables) |
+| [**9. Testes integrados**](tutorial/09-testes-integrados.md) | Os 14 testes da apresentação e a situação de cada evidência | — |
 
 ---
 
-## 6. Problemas e soluções
+## 6. Testes e evidências
 
-1. **Conflito de rota padrão ao configurar o Netplan.**  
-   Na etapa de desenvolvimento, a interface de gerenciamento usava DHCP e já fornecia uma rota padrão. Foi mantida a configuração de endereço e DNS na interface LAN, sem adicionar uma segunda rota padrão, para preservar a conexão SSH.
-
-2. **Resolução de nome curto com `dig`.**  
-   `dig +short ldap` não aplicava o sufixo de busca do sistema. Foi usada a forma `dig +search +short ldap` ou uma consulta pelo FQDN.
-
-3. **Contas locais com o mesmo login das contas LDAP.**  
-   Contas locais podiam prevalecer sobre a identidade fornecida pelo SSSD. Foram removidas as contas locais dos integrantes, mantendo `administrador` como conta de contingência.
-
-4. **Comando SFTP agrupado como uma única instrução na captura inicial.**
-   Na captura inicial, `ls; cd /etc` foi interpretado como comando inválido pelo cliente SFTP. A verificação posterior executou os comandos separadamente, mostrou a raiz confinada, permitiu o envio para `arquivos` e confirmou no `www` o arquivo dentro de `/srv/sftp/novato`. A tentativa de acessar `/etc` retornou que o caminho não existe no ambiente restrito.
-
-5. **Conexão MariaDB de uma origem diferente do `www` não comprovada.**  
-   A aplicação consultou o banco a partir do `www`, mas a tentativa a partir de `bd` terminou com `Can't connect to server on 'bd' (115)`, e não com uma resposta de autorização negada. É necessário verificar a rede/firewall e repetir o teste de outra origem antes de concluir que o controle por IP foi validado.
-
-6. **Ambiente com versões do Ubuntu divergentes nos registros.**  
-   O relatório DNS indica Ubuntu 22.04 LTS, enquanto capturas posteriores mostram Ubuntu 26.04.1 LTS. A versão efetiva de cada VM deve ser confirmada e registrada na apresentação.
-
-> **Segurança:** as capturas e arquivos publicados não devem expor senhas, hashes LDAP, credenciais MariaDB ou o conteúdo secreto de `config.php`. A autenticação LDAP sem TLS usada no laboratório deve ser substituída por TLS em ambiente de produção.
+Os testes de cada serviço estão no final do respectivo módulo, com a **interpretação** do resultado. O [módulo 9](tutorial/09-testes-integrados.md) reúne os 14 testes exigidos para a apresentação e indica o que já tem evidência e o que ainda precisa ser registrado.
 
 ---
 
-## 7. Conclusão
+## 7. Problemas e soluções
 
-As práticas integraram os serviços principais da rede do Grupo 2: o BIND9 forneceu resolução direta e reversa com redundância; o OpenLDAP e o SSSD centralizaram identidades e login; o Samba ofereceu compartilhamentos associados ao grupo LDAP; e a aplicação web em duas camadas conectou Apache/PHP ao MariaDB, com a área administrativa protegida pelo LDAP. Também foram configurados o envio do site por SFTP e o confinamento de `novato` ao SFTP.
+1. **Conflito de rota padrão ao configurar o Netplan.**
+   A `ens160` (DHCP) já fornecia uma rota padrão; acrescentar outra na `ens192` gerou aviso de conflito. *Solução:* manter na `ens192` só `addresses` e `nameservers` na primeira fase. Na fase do `gw`, a rota padrão passa para o `gw` e a `ens160` perde a rota ([módulo 1](tutorial/01-preparacao-e-rede.md#14-endereçamento-com-netplan) e [módulo 8](tutorial/08-gateway-nat-encaminhamento.md#83-modificações-no-netplan-das-vms)).
 
-As evidências existentes confirmam várias etapas de configuração e testes por serviço. Antes da apresentação, ainda é importante registrar os testes integrados pendentes indicados abaixo, em especial os executados a partir da VM `cliente`, a gravação no Samba e o confinamento efetivo de `novato`.
+2. **`dig +short ldap` não retornava resposta.**
+   O `dig` não aplica o domínio de busca por padrão. *Solução:* `dig +search +short ldap` ou o FQDN ([módulo 2, seção 2.5.3](tutorial/02-dns-bind9.md#253-nome-curto-por-que-dig-short-ldap-não-responde-e-dig-search-short-ldap-responde)).
 
-### Capturas adicionais recomendadas
+3. **Consulta externa direta ao `ns1` expira.**
+   `dig @192.168.26.34 +short ifal.edu.br` expirou, embora `dig +short ifal.edu.br` pelo resolvedor padrão tenha respondido. *Situação:* **pendente** de diagnóstico (conectividade do `ns1` com os encaminhadores e logs do BIND). Ver [módulo 2, seção 2.5.7](tutorial/02-dns-bind9.md#257-resolução-de-nomes-externos-e-por-que-dois-comandos-dão-resultados-diferentes).
 
-1. **Gateway e DNS a partir de `cliente`:** uma captura de `ping -c 2 1.1.1.1`, consultas `dig` direta e reversa, comparação do SOA entre `ns1` e `ns2` e resposta do `ns2` com o serviço do `ns1` parado.
-2. **LDAP e login a partir de `cliente`:** `ldapsearch` e acesso do mesmo integrante a `www`, `bd` e `arquivos`, mostrando `id` e `sudo -l`; incluir a repetição do login após `ldappasswd`, se essa evidência integrada não estiver disponível.
-3. **Samba final:** no mesmo registro, mostrar convidado lendo `publico`, integrante gravando em `grupo2`, `novato` recebendo acesso negado e `ls -l` confirmando dono e grupo do arquivo gravado.
-4. **Cadastro pela aplicação:** mostrar o envio do formulário em `/admin` e, em seguida, a consulta SQL que confirma o novo registro no MariaDB.
-5. **SFTP restrito:** entrar em SFTP como `novato`, listar a pasta permitida, tentar navegar para `/etc` e mostrar que o terminal SSH não é disponibilizado.
-6. **Restrição de origem do MariaDB:** repetir de uma VM que não seja `www` o teste de conexão de `siteapp`. Primeiro diagnosticar o erro de transporte atual; registrar uma recusa de autorização do servidor para comprovar o limite por IP.
+4. **Contas locais com o mesmo login das contas LDAP.**
+   A conta local prevalece sobre o SSSD (`files` vem antes de `sss`). *Solução:* remover as contas locais dos integrantes, mantendo o superusuário `administrador` ([módulo 4](tutorial/04-login-unificado-sssd.md#42-remover-as-contas-locais-dos-integrantes)).
+
+5. **SSSD exige permissões e TLS explícitos.**
+   `sssd.conf` deve ter `chmod 600` e, sem TLS, o *bind* precisa ser liberado por opção explícita ([módulo 4](tutorial/04-login-unificado-sssd.md#43-configurar-o-sssd-nos-clientes)).
+
+6. **Senhas do Samba são separadas.**
+   O Samba guarda um *hash* próprio; cada integrante precisa de `smbpasswd -a`, com a mesma senha do LDAP ([módulo 5](tutorial/05-samba.md#54-etapa-2--samba-com-login-unificado)).
+
+7. **Restrição de origem do MariaDB.**
+   A primeira tentativa (do próprio `bd`) deu erro de transporte `115`, que não comprova nada. A tentativa a partir do `arquivos` retornou o erro `1130` (host não autorizado), o que confirma a restrição ([módulo 6, seção 6.2.6](tutorial/06-banco-de-dados-e-web.md#626-teste-de-restrição-por-origem)).
+
+8. **Comandos SFTP em uma única linha.**
+   `ls; cd /etc` gerou `Invalid command`; os comandos devem ser digitados um por vez ([módulo 7](tutorial/07-sftp-restrito.md#73-testes)).
+
+9. **Versões do Ubuntu divergentes nos registros** (22.04 × 26.04.1). *Ação:* confirmar com `lsb_release -a` e registrar na [tabela do ambiente](#41-características-das-máquinas-virtuais).
+
+> **Segurança:** as capturas e arquivos publicados não devem expor senhas, *hashes* LDAP, credenciais do MariaDB ou o conteúdo de `config.php`. A autenticação LDAP **sem TLS** usada no laboratório deve ser substituída por TLS em produção.
+
+---
+
+## 8. Considerações finais
+
+O projeto integrou os serviços principais de uma rede corporativa pequena e mostrou, na prática, o valor do **login unificado**: uma conta e uma senha, guardadas no OpenLDAP, passaram a valer no SSH e no `sudo` de todas as VMs, no Samba, no envio do site por SFTP e na área administrativa do site. O BIND9 deu resolução direta e reversa com redundância; o MariaDB e o Apache/PHP formaram uma aplicação em duas camadas; e o `novato` ficou restrito ao SFTP em uma pasta isolada.
+
+### Pontos fortes (prós)
+
+* **Gestão centralizada de contas:** criar, alterar a senha ou remover um usuário no LDAP vale para todas as VMs, sem repetir o trabalho em cada servidor.
+* **Redundância de DNS:** o `ns2` responde sozinho quando o `ns1` cai, e o serial do SOA garante a sincronização.
+* **Princípio do menor privilégio:** `siteapp` com apenas quatro operações e só a partir do `www`; `config.php` fora da pasta pública; `novato` preso ao *chroot* e sem terminal; `sudo` só para o grupo `lsor-g2`.
+* **Separação em camadas:** aplicação e banco em VMs diferentes; serviços de *backend* (`ldap`, `bd`, `ns2`) sem exposição externa.
+* **Documentação reproduzível:** cada passo tem comando, explicação, arquivo e teste, com os arquivos grandes em anexos.
+
+### Limitações (contras)
+
+* **LDAP sem TLS:** a senha trafega em texto puro na porta 389, dentro da rede interna. Em produção, seria obrigatório usar TLS (LDAPS/StartTLS).
+* **Ponto único de falha no diretório:** só há **um** servidor LDAP; se cair, só o cache do SSSD mantém logins recentes. O `administrador` local é o acesso de reserva.
+* **Senha do Samba separada do LDAP:** exige `smbpasswd` para cada usuário, com o risco de senhas diferentes entre os dois sistemas. A integração completa (esquema do Samba no LDAP) ficou fora do escopo.
+* **HTTP sem HTTPS** no site e autenticação *Basic* na área `/admin`: as credenciais não são cifradas na rede.
+* **Autenticação por senha no SSH** (sem chaves) e `PasswordAuthentication` ligado em todas as VMs.
+* **Consulta externa direta ao `ns1`** ainda sem diagnóstico (item 3 de [Problemas](#7-problemas-e-soluções)).
+* **Ausência de monitoramento e de *backup*** do LDAP e do banco de dados.
+
+### Trabalhos futuros
+
+TLS no LDAP, HTTPS no Apache, chaves SSH, Samba com contas integradas ao LDAP, DNSSEC, firewall com registro (*log*) no `gw` e *backup* agendado (`cron`) do banco e do diretório — itens bônus indicados no enunciado da disciplina.
+
+---
+
+## Anexos
+
+| Anexo | Conteúdo |
+|:--|:--|
+| [A — LDIF](anexos/anexo-a-ldif.md) | `grupo2.ldif` (sem senhas), LDIFs de inclusão e remoção de membro, remoção de usuário |
+| [B — Banco de dados](anexos/anexo-b-banco-de-dados.md) | `mariadb-secure-installation`, `criar-banco.sql`, comandos de estrutura |
+| [C — BIND9](anexos/anexo-c-bind9.md) | `named.conf.options`, `named.conf.local` (primário e secundário), zonas direta e reversa |
+| [D — Netplan](anexos/anexo-d-netplan.md) | Arquivo de cada VM, antes e depois do `gw` |
+| [E — Clientes e serviços](anexos/anexo-e-clientes-e-servicos.md) | `sssd.conf`, `sudoers`, SSH, `smb.conf`, *virtual host*, `sshd_config`, `iptables` |
+
+Relatórios originais das aulas (mantidos como registro histórico): [Aula 9](Aula_9.md) · [Aula 10](Aula_10.md) · [Aula 11](Aula_11.md).
 
 ---
 
 ## Referências
 
-* [Relatório da Aula 09 — DNS BIND9](Aula_9.md)
-* [Relatório da Aula 10 — OpenLDAP, SSSD e Samba](Aula_10.md)
-* [Relatório da Aula 11 — Aplicação web, MariaDB e SFTP](Aula_11.md)
+1. INTERNET SYSTEMS CONSORTIUM. **BIND 9 Administrator Reference Manual**. <https://bind9.readthedocs.io/>
+2. MOCKAPETRIS, P. **RFC 1034** e **RFC 1035** — Domain Names. IETF, 1987.
+3. SERMERSHEIM, J. **RFC 4511 — Lightweight Directory Access Protocol (LDAP): The Protocol**. IETF, 2006.
+4. HOWARD, L. **RFC 2307 — An Approach for Using LDAP as a Network Information Service**. IETF, 1998.
+5. OPENLDAP FOUNDATION. **OpenLDAP Software Administrator's Guide**. <https://www.openldap.org/doc/admin26/>
+6. CANONICAL. **How to set up SSSD with LDAP**. <https://documentation.ubuntu.com/server/how-to/sssd/with-ldap>
+7. SSSD PROJECT. **sssd-ldap(5)**. <https://manpages.ubuntu.com/manpages/noble/man5/sssd-ldap.5.html>
+8. CANONICAL. **Set up Samba as a file server**. <https://ubuntu.com/server/docs/how-to/samba/file-server/>
+9. OPENBSD PROJECT. **sshd_config(5)** — `Match`, `ChrootDirectory`, `ForceCommand`. <https://man.openbsd.org/sshd_config>
+10. APACHE SOFTWARE FOUNDATION. **Apache HTTP Server 2.4 — Virtual Hosts** e **mod_authnz_ldap**. <https://httpd.apache.org/docs/2.4/>
+11. MARIADB FOUNDATION. **Configuring MariaDB for Remote Client Access**. <https://mariadb.com/kb/en/configuring-mariadb-for-remote-client-access/>
+12. NETFILTER PROJECT. **iptables-extensions(8)** — `MASQUERADE`, `DNAT`. <https://ipset.netfilter.org/iptables-extensions.man.html>
+13. CANONICAL. **Configuring networks (Netplan)**. <https://ubuntu.com/server/docs/configuring-networks>
+14. KUROSE, J. F.; ROSS, K. W. **Redes de Computadores e a Internet**. 8. ed. Pearson, 2022.

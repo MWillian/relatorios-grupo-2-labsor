@@ -1,17 +1,35 @@
 # Projeto Final — LSOR | Grupo 2
 
-Repositório de relatórios e evidências das práticas da disciplina de **Laboratório de Sistemas Operacionais e Redes (LSOR)**, turma `bsi-26-2` (2026.2).
+Repositório do **tutorial e das evidências** do Projeto Final da disciplina **Laboratório de Sistemas Operacionais e Redes (LSOR)**, turma `bsi-26-2` (2026.2): **Infraestrutura de Serviços de Rede com Login Unificado** (DNS, LDAP, Samba, aplicação web e SFTP).
 
-Ao longo das Aulas 09, 10 e 11, o Grupo 2 configurou serviços de rede integrados em máquinas virtuais: DNS com BIND9, diretório OpenLDAP e autenticação unificada com SSSD, compartilhamento Samba, banco de dados MariaDB, aplicação web com Apache/PHP e acesso por SFTP.
+## Comece por aqui
 
-## Relatórios
+➡ **[Relatório principal (projeto-final.md)](projeto-final.md)** — identificação, objetivos, metodologia (requisitos e topologia), ambiente, índice do tutorial, problemas e considerações finais.
 
-| Documento | Conteúdo |
-|:--|:--|
-| [Aula 9 — DNS com BIND9](Aula_9.md) | Servidores DNS primário e secundário, zonas direta e reversa e testes de resolução |
-| [Aula 10 — OpenLDAP, SSSD e Samba](Aula_10.md) | Diretório de usuários, login unificado e compartilhamentos de arquivos |
-| [Aula 11 — Aplicação Web e SFTP](Aula_11.md) | Apache/PHP, MariaDB, autenticação LDAP e transferência de arquivos |
-| [Projeto Final](projeto-final.md) | Relatório integrado dos serviços, procedimentos e evidências |
-| [Modelo de sete passos](modelo_7_passos.txt) | Estrutura usada nos relatórios |
+## Tutorial (um módulo por serviço)
 
-As capturas de tela das práticas estão organizadas em [imagens/aula9](imagens/aula9/), [imagens/aula10](imagens/aula10/) e [imagens/aula11](imagens/aula11/).
+| # | Módulo |
+|:--:|:--|
+| 1 | [Preparação e rede](tutorial/01-preparacao-e-rede.md) |
+| 2 | [DNS com BIND9](tutorial/02-dns-bind9.md) |
+| 3 | [Diretório LDAP](tutorial/03-ldap.md) |
+| 4 | [Login unificado (SSSD)](tutorial/04-login-unificado-sssd.md) |
+| 5 | [Samba](tutorial/05-samba.md) |
+| 6 | [Banco de dados e servidor web](tutorial/06-banco-de-dados-e-web.md) |
+| 7 | [SFTP restrito](tutorial/07-sftp-restrito.md) |
+| 8 | [Gateway, NAT e encaminhamento de portas](tutorial/08-gateway-nat-encaminhamento.md) |
+| 9 | [Testes integrados](tutorial/09-testes-integrados.md) |
+
+## Anexos (arquivos de configuração)
+
+[A — LDIF](anexos/anexo-a-ldif.md) · [B — Banco de dados](anexos/anexo-b-banco-de-dados.md) · [C — BIND9](anexos/anexo-c-bind9.md) · [D — Netplan](anexos/anexo-d-netplan.md) · [E — Clientes e serviços](anexos/anexo-e-clientes-e-servicos.md)
+
+## Relatórios originais das aulas
+
+[Aula 9 — DNS](Aula_9.md) · [Aula 10 — LDAP, SSSD e Samba](Aula_10.md) · [Aula 11 — Web e SFTP](Aula_11.md) · [Modelo de sete passos](modelo_7_passos.txt)
+
+As capturas de tela ficam em [imagens/aula9](imagens/aula9/), [imagens/aula10](imagens/aula10/) e [imagens/aula11](imagens/aula11/).
+
+## Pendências antes da entrega
+
+Veja [PENDENCIAS.md](PENDENCIAS.md).
