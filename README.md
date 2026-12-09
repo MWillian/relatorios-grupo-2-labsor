@@ -1,6 +1,6 @@
 # Projeto Final — LSOR | Grupo 2
 
-Repositório do **tutorial e das evidências** do Projeto Final da disciplina **Laboratório de Sistemas Operacionais e Redes (LSOR)**, turma `bsi-26-2` (2026.2): **Infraestrutura de Serviços de Rede com Login Unificado** (DNS, LDAP, Samba, aplicação web e SFTP).
+Repositório do **tutorial e das evidências** do Projeto Final, realizado pelo Grupo 2, da disciplina **Laboratório de Sistemas Operacionais e Redes (LSOR)**, ministrada pelo Professor Me. Alaelson de Castro Jatobá Neto, turma `bsi-26-2` (2026.2): **Infraestrutura de Serviços de Rede com Login Unificado** (DNS, LDAP, Samba, aplicação web e SFTP).
 
 ## Comece por aqui
 

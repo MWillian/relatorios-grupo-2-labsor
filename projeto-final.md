@@ -10,14 +10,15 @@
 
 * **Título do projeto:** Infraestrutura de Serviços de Rede com Login Unificado: DNS, LDAP, Samba, Aplicação Web e SFTP em Ambiente Virtualizado
 * **Disciplina:** Laboratório de Sistemas Operacionais e Redes (LSOR) — BSI, IFAL Campus Maceió
+* **Professor:** Me. Alaelson de Castro Jatobá Neto
 * **Turma:** `bsi-26-2` (2026.2)
 * **Grupo:** Grupo 2
-* **Período das práticas:** 26/11/2026 a 30/11/2026
+* **Período das práticas:** 11/11/2026 a 09/12/2026
 * **Integrantes:**
-  * Matheus Nascimento (`matheus.nascimento`) — Matrícula: 2023002369
-  * José Duda (`jose.duda`) — Matrícula: 2023002289
-  * Daniel Costa (`daniel.costa`) — Matrícula: 2023002055
-  * Mateus Santos (`mateus.santos`) — Matrícula: 2023000622
+  * Matheus Willian do Nascimento Oliveira (`matheus.nascimento`). Matrícula: 2023002369;
+  * José Pedro Costa Duda (`jose.duda`). Matrícula: 2023002289;
+  * Daniel Costa Alencar (`daniel.costa`). Matrícula: 2023000622;
+  * Mateus Alves dos Santos (`mateus.santos`). Matrícula: 2023002055.
 * **Superusuário local:** `administrador` (conta presente em todas as VMs; ver [módulo 1, seção 1.2](tutorial/01-preparacao-e-rede.md#12-o-superusuário-administrador))
 
 ---
@@ -82,7 +83,9 @@ flowchart LR
 | Quantidade | Servidores | Função |
 |:--:|:--|:--|
 | **7 VMs** | `gw`, `ns1`, `ns2`, `www`, `bd`, `arquivos`, `ldap` | Uma VM por função (ver [tabela do ambiente](#4-ambiente)) |
-| 1 | `cliente` (`192.168.26.40`) | Cliente de testes. ⚠️ **CONFERIR:** o enunciado de migração diz que o cliente de testes é o computador do aluno na VPN, mas o IP `.40` aparece na zona DNS de teste e no banco; confirmar se existe uma VM `cliente` e ajustar este item |
+| — | Computador do aluno | **Cliente de testes**: não é uma VM; acessa o ambiente pela VPN (nome do DNS ou IP externo do `gw`) |
+
+O registro `cliente` (`192.168.26.40`) existe no DNS e no banco como reserva do cliente de testes previsto no modelo da disciplina.
 
 #### Usuários e grupos
 
@@ -138,8 +141,7 @@ Para cada serviço, o tutorial registra **comando, saída e interpretação**. A
 ## 4. Ambiente
 
 * **Infraestrutura:** VMs do Grupo 2 em ambiente virtualizado vSphere/VMware (servidor do LabRedes), acessadas por **VPN** e SSH.
-* **Sistema operacional:** Ubuntu Server (modo texto, sem interface gráfica). Os registros divergem: a Aula 9 indica **22.04 LTS** e as capturas das Aulas 10 e 11 mostram **26.04.1 LTS**.
-  > ⚠️ **CONFERIR:** rodar `lsb_release -a` em cada VM e registrar a versão real na tabela abaixo.
+* **Sistema operacional:** Ubuntu Server **26.04.1 LTS** (modo texto, sem interface gráfica), em todas as VMs. O relatório da Aula 9 menciona 22.04, mas isso foi um erro de registro.
 * **Domínio:** `grupo2.bsi-26-2.maceio.lab`
 * **Rede interna:** `192.168.26.32/28` (máscara `255.255.255.240`, *broadcast* `192.168.26.47`)
 * **Rede externa:** `10.26.2.0/24` (gerenciamento por SSH e acesso pela VPN)
@@ -152,38 +154,37 @@ Para cada serviço, o tutorial registra **comando, saída e interpretação**. A
 
 | VM | Função | `ens160` (externa) | `ens192` (LAN) | FQDN | SO | RAM | vCPU | Disco |
 |:--|:--|:--|:--|:--|:--|:--|:--|:--|
-| `gw` | Gateway, NAT e firewall | `10.26.2.108/24` | `192.168.26.33/28` | `gw.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
-| `ns1` | DNS primário (BIND9) | `10.26.2.109/24` | `192.168.26.34/28` | `ns1.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
-| `ns2` | DNS secundário (BIND9) | `10.26.2.110/24` | `192.168.26.35/28` | `ns2.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
-| `www` | Apache, PHP, aplicação e SFTP | `10.26.2.111/24` | `192.168.26.36/28` | `www.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
-| `bd` | MariaDB | `10.26.2.112/24` | `192.168.26.37/28` | `bd.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
-| `arquivos` | Samba | `10.26.2.113/24` | `192.168.26.38/28` | `arquivos.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
-| `ldap` | OpenLDAP | `10.26.2.114/24` | `192.168.26.39/28` | `ldap.grupo2.bsi-26-2.maceio.lab` | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** | **[PREENCHER]** |
+| `gw` | Gateway, NAT e firewall | `10.26.2.108/24` | `192.168.26.33/28` | `gw.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
+| `ns1` | DNS primário (BIND9) | `10.26.2.109/24` | `192.168.26.34/28` | `ns1.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
+| `ns2` | DNS secundário (BIND9) | `10.26.2.110/24` | `192.168.26.35/28` | `ns2.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
+| `www` | Apache, PHP, aplicação e SFTP | `10.26.2.111/24` | `192.168.26.36/28` | `www.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
+| `bd` | MariaDB | `10.26.2.112/24` | `192.168.26.37/28` | `bd.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
+| `arquivos` | Samba | `10.26.2.113/24` | `192.168.26.38/28` | `arquivos.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
+| `ldap` | OpenLDAP | `10.26.2.114/24` | `192.168.26.39/28` | `ldap.grupo2.bsi-26-2.maceio.lab` | Ubuntu Server 26.04.1 LTS | 955 MiB | 1 | 9,8 GB (LVM) |
 
-**Como obter os valores que faltam** (executar em cada VM e anexar uma captura):
+**Hardware comum às VMs** (coletado com `lscpu`, `free -h`, `df -h /` e `uname -r` em 09/12/2026):
 
-```bash
-lsb_release -d        # sistema operacional e versão
-free -h               # memória RAM total (linha Mem:)
-nproc                 # número de vCPUs
-df -h /               # tamanho e uso do disco
-uname -r              # versão do kernel
-```
-
-> Os dados de RAM, vCPU e disco **não constam em nenhum dos relatórios** nem no repositório da disciplina; por isso estão marcados para preenchimento em vez de estimados.
+| Item | Valor |
+|:--|:--|
+| Processador (vCPU) | 1 vCPU, Intel Xeon X5690 @ 3,47 GHz |
+| Memória RAM | 955 MiB (cerca de 1 GB), mais 512 MiB de *swap* |
+| Disco | 9,8 GB em volume lógico LVM (`ubuntu--vg-ubuntu--lv`); uso de 2,5 a 2,8 GB |
+| Kernel | `7.0.0-43-generic` |
+| Sistema | Ubuntu Server 26.04.1 LTS |
 
 ### 4.2 Versões dos serviços
 
-| Serviço | Pacote | Onde |
-|:--|:--|:--|
-| DNS | `bind9` | `ns1`, `ns2` |
-| Diretório | `slapd`, `ldap-utils` | `ldap` |
-| Login unificado | `sssd-ldap`, `libnss-sss`, `libpam-sss` | `gw`, `ns1`, `ns2`, `www`, `bd`, `arquivos` |
-| Arquivos | `samba`, `smbclient` | `arquivos` |
-| Banco | `mariadb-server` | `bd` |
-| Web | `apache2`, `php`, `libapache2-mod-php`, `php-mysql` | `www` |
-
-> ⚠️ **CONFERIR:** preencher as versões (`apt policy <pacote>` ou `<programa> -V`) se o professor pedir.
+| Serviço | Pacote | Versão instalada | Onde |
+|:--|:--|:--|:--|
+| DNS | `bind9` | `1:9.20.24-1ubuntu0.5` (BIND 9.20.24) | `ns1`, `ns2` |
+| Diretório | `slapd`, `ldap-utils` | **[PREENCHER]** | `ldap` |
+| Login unificado | `sssd` | `2.12.0-1ubuntu5.6` (`gw`, `ns1`, `arquivos`) e `2.12.0-1ubuntu5.7` (`ns2`, `www`, `bd`) | `gw`, `ns1`, `ns2`, `www`, `bd`, `arquivos` |
+| Arquivos | `samba` | `2:4.23.6+dfsg-1ubuntu2.4` | `arquivos` |
+| Banco | `mariadb-server` | `1:11.8.6-5ubuntu0.1` | `bd` |
+| Web | `apache2` | `2.4.66-2ubuntu2.9` | `www` |
+| Web | `php` | `2:8.5+99ubuntu1` (PHP 8.5.4) | `www` |
+| Acesso remoto | `openssh-server` | `1:10.2p1-2ubuntu3.8` | todas |
+| Firewall | `iptables` | `1.8.11-2ubuntu3` (backend `nf_tables`) | `gw` |
 
 ---
 
@@ -200,7 +201,7 @@ Cada módulo é independente, traz a explicação do serviço e os comandos pass
 | [**5. Samba**](tutorial/05-samba.md) | O que é compartilhamento de arquivos (SMB), antes/depois do `smb.conf`, permissões e setgid, testes, **Explorador do Windows** | [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e2-etcsambasmbconf) |
 | [**6. Banco de dados e web**](tutorial/06-banco-de-dados-e-web.md) | MariaDB, **estrutura do banco**, usuário `siteapp`, Apache, PHP, *virtual host*, LDAP em `/admin`, **acesso pelo navegador no host** | [Anexo B — Banco](anexos/anexo-b-banco-de-dados.md), [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e3-virtual-host-do-apache) |
 | [**7. SFTP restrito**](tutorial/07-sftp-restrito.md) | *chroot*, `Match Group`, `internal-sftp`, permissões da raiz do *chroot* | [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e4-regra-de-sftp-restrito-no-sshd_config) |
-| [**8. Gateway, NAT e portas**](tutorial/08-gateway-nat-encaminhamento.md) | `ip_forward`, `MASQUERADE`, **encaminhamento de portas (DNAT)**, firewall, **modificações no Netplan**, *views* de DNS | [Anexo D](anexos/anexo-d-netplan.md#d2-fase-com-a-rede-atrás-do-gw), [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e5-regras-do-gw-iptables) |
+| [**8. Gateway, NAT e portas**](tutorial/08-gateway-nat-encaminhamento.md) | `ip_forward`, `MASQUERADE`, **encaminhamento de portas (DNAT)**, firewall, **modificações no Netplan**, *views* de DNS | [Anexo D](anexos/anexo-d-netplan.md#d1-estado-final-rede-atrás-do-gw), [Anexo E](anexos/anexo-e-clientes-e-servicos.md#e5-regras-do-gw-iptables-save) |
 | [**9. Testes integrados**](tutorial/09-testes-integrados.md) | Os 14 testes da apresentação e a situação de cada evidência | — |
 
 ---
@@ -214,13 +215,13 @@ Os testes de cada serviço estão no final do respectivo módulo, com a **interp
 ## 7. Problemas e soluções
 
 1. **Conflito de rota padrão ao configurar o Netplan.**
-   A `ens160` (DHCP) já fornecia uma rota padrão; acrescentar outra na `ens192` gerou aviso de conflito. *Solução:* manter na `ens192` só `addresses` e `nameservers` na primeira fase. Na fase do `gw`, a rota padrão passa para o `gw` e a `ens160` perde a rota ([módulo 1](tutorial/01-preparacao-e-rede.md#14-endereçamento-com-netplan) e [módulo 8](tutorial/08-gateway-nat-encaminhamento.md#83-modificações-no-netplan-das-vms)).
+   A `ens160` (DHCP) já fornecia uma rota padrão; acrescentar outra na `ens192` gerou aviso de conflito. *Solução:* na configuração final, a `ens160` ficou só com o IP fixo (sem rota) e a rota padrão ficou na `ens192`, pelo `gw` ([módulo 1](tutorial/01-preparacao-e-rede.md#14-endereçamento-com-netplan) e [módulo 8](tutorial/08-gateway-nat-encaminhamento.md#83-modificações-no-netplan-das-vms)).
 
 2. **`dig +short ldap` não retornava resposta.**
    O `dig` não aplica o domínio de busca por padrão. *Solução:* `dig +search +short ldap` ou o FQDN ([módulo 2, seção 2.5.3](tutorial/02-dns-bind9.md#253-nome-curto-por-que-dig-short-ldap-não-responde-e-dig-search-short-ldap-responde)).
 
-3. **Consulta externa direta ao `ns1` expira.**
-   `dig @192.168.26.34 +short ifal.edu.br` expirou, embora `dig +short ifal.edu.br` pelo resolvedor padrão tenha respondido. *Situação:* **pendente** de diagnóstico (conectividade do `ns1` com os encaminhadores e logs do BIND). Ver [módulo 2, seção 2.5.7](tutorial/02-dns-bind9.md#257-resolução-de-nomes-externos-e-por-que-dois-comandos-dão-resultados-diferentes).
+3. **Consulta externa direta ao `ns1` expirava (Aula 9).**
+   Com a rede final (rota padrão pelo `gw` e NAT), `dig @127.0.0.1 ifal.edu.br` no `ns1` e no `ns2` responde normalmente. O `ping` aos encaminhadores `172.20.0.10/.11` falha porque o laboratório não responde a ICMP, e não indica problema: o teste correto é a consulta DNS ([módulo 2, seção 2.5.7](tutorial/02-dns-bind9.md#257-resolução-de-nomes-externos-encaminhamento-para-o-laboratório)).
 
 4. **Contas locais com o mesmo login das contas LDAP.**
    A conta local prevalece sobre o SSSD (`files` vem antes de `sss`). *Solução:* remover as contas locais dos integrantes, mantendo o superusuário `administrador` ([módulo 4](tutorial/04-login-unificado-sssd.md#42-remover-as-contas-locais-dos-integrantes)).
@@ -237,7 +238,7 @@ Os testes de cada serviço estão no final do respectivo módulo, com a **interp
 8. **Comandos SFTP em uma única linha.**
    `ls; cd /etc` gerou `Invalid command`; os comandos devem ser digitados um por vez ([módulo 7](tutorial/07-sftp-restrito.md#73-testes)).
 
-9. **Versões do Ubuntu divergentes nos registros** (22.04 × 26.04.1). *Ação:* confirmar com `lsb_release -a` e registrar na [tabela do ambiente](#41-características-das-máquinas-virtuais).
+9. **Versão do Ubuntu divergente no relatório da Aula 9** (22.04 × 26.04.1). *Solução:* as VMs rodam 26.04.1 LTS (confirmado com `lsb_release -d`); o texto da Aula 9 estava desatualizado.
 
 > **Segurança:** as capturas e arquivos publicados não devem expor senhas, *hashes* LDAP, credenciais do MariaDB ou o conteúdo de `config.php`. A autenticação LDAP **sem TLS** usada no laboratório deve ser substituída por TLS em produção.
 
@@ -262,7 +263,6 @@ O projeto integrou os serviços principais de uma rede corporativa pequena e mos
 * **Senha do Samba separada do LDAP:** exige `smbpasswd` para cada usuário, com o risco de senhas diferentes entre os dois sistemas. A integração completa (esquema do Samba no LDAP) ficou fora do escopo.
 * **HTTP sem HTTPS** no site e autenticação *Basic* na área `/admin`: as credenciais não são cifradas na rede.
 * **Autenticação por senha no SSH** (sem chaves) e `PasswordAuthentication` ligado em todas as VMs.
-* **Consulta externa direta ao `ns1`** ainda sem diagnóstico (item 3 de [Problemas](#7-problemas-e-soluções)).
 * **Ausência de monitoramento e de *backup*** do LDAP e do banco de dados.
 
 ### Trabalhos futuros

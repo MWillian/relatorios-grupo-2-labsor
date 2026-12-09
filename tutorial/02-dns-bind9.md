@@ -173,6 +173,8 @@ ldap     IN  A   192.168.26.39
 > 🔎 **O que observar na figura:** O SOA com o serial `2026112601`, as duas linhas NS e os sete registros A.
 
 
+> **Estado atual.** Este é o conteúdo da primeira versão da zona. Depois dos testes de transferência (seção 2.5.8) e da inclusão do registro `cliente` (`192.168.26.40`, reservado ao cliente de testes previsto no modelo da disciplina), o serial atual da zona direta é `2026112604`. Os arquivos reais estão no [Anexo C](../anexos/anexo-c-bind9.md).
+
 ### Passo 5 — Arquivo da zona reversa
 
 **Arquivo:** `/etc/bind/db.192.168.26` (no `ns1`). **Arquivo completo:** [Anexo C](../anexos/anexo-c-bind9.md#c2-zona-reversa--etcbinddb19216826).
@@ -394,22 +396,46 @@ A consulta continua funcionando: a VM tem **dois** DNS no Netplan e, como o prim
 > 🔎 **O que observar na figura:** A resposta de `www` vem normalmente, atendida pelo `ns2`.
 
 
-### 2.5.7 Resolução de nomes externos (e por que dois comandos dão resultados diferentes)
+### 2.5.7 Resolução de nomes externos (encaminhamento para o laboratório)
 
 ```bash
-dig +short google.com                      # via DNS padrão da VM
-dig +short ifal.edu.br                     # resolvedor padrão: 190.15.108.53
-dig @192.168.26.34 +short ifal.edu.br      # direto ao ns1: expirou (timeout)
+dig +short google.com                          # via DNS padrão da VM
+dig +short ifal.edu.br                         # resolvedor padrão
+dig @127.0.0.1 +short ifal.edu.br              # direto no BIND do próprio servidor
+dig @172.20.0.10 +short +time=3 +tries=1 ifal.edu.br   # direto no encaminhador do laboratório
 ```
 
-**Por que os dois últimos divergem?** Eles perguntam a **servidores diferentes**:
+| Opção | Significado |
+|:--|:--|
+| `@127.0.0.1` | Pergunta ao BIND **local** (o `ns1` ou o `ns2`), ignorando o resolvedor da VM |
+| `+time=3 +tries=1` | Espera no máximo 3 s e faz **uma** tentativa (evita que o teste fique pendurado) |
 
-- `dig +short ifal.edu.br` usa o *resolver* padrão da VM (o que está configurado nela), e **obteve resposta**.
-- `dig @192.168.26.34 ...` obriga a pergunta a ir **ao `ns1`**, que precisa encaminhar a consulta aos `forwarders` (`172.20.0.10` e `.11`). Essa pergunta **expirou**.
+**Resultado verificado em 09/12/2026, no `ns1` e no `ns2`:**
 
-Como a primeira consulta funcionou por outro caminho, **ela não prova que o `ns1` encaminha corretamente**.
+```text
+$ dig @172.20.0.10 +short +time=3 +tries=1 ifal.edu.br
+190.15.108.53
 
-> ⚠️ **PENDENTE:** diagnosticar o `ns1` (conectividade do `ns1` até `172.20.0.10/.11` — `ping`, `dig @172.20.0.10 ifal.edu.br` — e `sudo journalctl -u named`), corrigir e repetir o `dig @192.168.26.34 ifal.edu.br`. Registrar a captura ao final. O mesmo problema consta em [Problemas e soluções](../projeto-final.md#7-problemas-e-soluções).
+$ dig @127.0.0.1 +short +time=3 +tries=1 ifal.edu.br
+190.15.108.53
+
+$ dig @127.0.0.1 +short www.grupo2.bsi-26-2.maceio.lab
+192.168.26.36
+```
+
+**Por que os dois primeiros comandos (encaminhador e BIND local) devolvem o mesmo IP?** O BIND local não conhece `ifal.edu.br`; ele **encaminha** a pergunta aos `forwarders` (`172.20.0.10` e `.11`) e devolve a resposta. A igualdade mostra que o encaminhamento funciona. O terceiro comando mostra que o mesmo servidor responde **como autoritativo** pelo nome do grupo.
+
+**Por que o `ping` para os encaminhadores falha, mas o `dig` funciona?** Os DNS do laboratório respondem a consultas **UDP/53**, mas **não respondem a ICMP** (`ping`): o `ping -c 2 172.20.0.10` mostra `100% packet loss` nos dois servidores, e o `dig` ao mesmo endereço devolve a resposta normalmente. Em redes de laboratório é comum bloquear ICMP; **o teste correto de um servidor DNS é a consulta DNS**, não o `ping`.
+
+```text
+$ ping -c 2 -W 2 172.20.0.10
+PING 172.20.0.10 (172.20.0.10) 56(84) bytes of data.
+
+--- 172.20.0.10 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1020ms
+```
+
+> **Histórico.** Na primeira fase (Aula 9), a consulta `dig @192.168.26.34 +short ifal.edu.br` expirou (*timeout*), enquanto `dig +short ifal.edu.br` pelo resolvedor padrão respondia por outro caminho. Com a rede final (rota padrão pelo `gw` e NAT), a consulta direta ao `ns1` passou a funcionar, como mostrado acima.
 
 <p align="center"><img src="../imagens/aula9/comando_dig_para_google_retornando_ip_externo.png" alt="Consulta de `google.com`" width="720"></p>
 

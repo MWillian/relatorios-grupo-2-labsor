@@ -50,6 +50,16 @@ Match Group sftpusers
 > 🔎 **O que observar na figura:** O bloco `Match Group sftpusers` com `ChrootDirectory` e `ForceCommand internal-sftp` no fim do arquivo.
 
 
+Conteúdo real no final do `/etc/ssh/sshd_config` do `www` (verificado em 09/12/2026):
+
+```text
+Match Group sftpusers
+    ChrootDirectory /srv/sftp/%u
+    ForceCommand internal-sftp
+    AllowTcpForwarding no
+    X11Forwarding no
+```
+
 ### Passo 2 — criar a pasta e ajustar as permissões
 
 ```bash
@@ -66,6 +76,22 @@ sudo sshd -t && sudo systemctl restart ssh
 | `chown novato:sftpusers .../arquivos` | A subpasta `arquivos` é a única onde o `novato` escreve |
 | `sshd -t` | Valida a configuração **antes** de reiniciar; evita perder o acesso por erro de sintaxe |
 | `systemctl restart ssh` | Aplica a regra |
+
+Estrutura real em 09/12/2026 (`ls -lR /srv/sftp`):
+
+```text
+/srv/sftp:
+total 4
+drwxr-xr-x 3 root root 4096 Dec  1 01:30 novato
+
+/srv/sftp/novato:
+total 4
+drwxr-xr-x 2 novato sftpusers 4096 Dec  2 19:42 arquivos
+
+/srv/sftp/novato/arquivos:
+total 4
+-rw-r--r-- 1 novato sftpusers 11 Dec  2 19:42 novato-sftp.txt
+```
 
 ```mermaid
 flowchart TB

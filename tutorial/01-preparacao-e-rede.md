@@ -29,12 +29,22 @@ getent passwd administrador     # mostra a linha da conta, vinda de /etc/passwd
 id administrador                # mostra UID e os grupos (deve incluir "sudo")
 ```
 
-> ⚠️ **CONFERIR:** rodar os dois comandos acima em cada uma das 7 VMs e anexar uma captura (basta uma por VM, ou uma única captura de um `for` com `ssh`).
+**Resultado verificado em 09/12/2026** (igual em `gw`, `ns1`, `ns2`, `www`, `bd` e `arquivos`):
+
+```text
+$ getent passwd administrador
+administrador:x:1000:1000:administrador:/home/administrador:/bin/bash
+
+$ id administrador
+uid=1000(administrador) gid=1000(administrador) groups=1000(administrador),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),101(lxd)
+```
+
+A conta tem **UID 1000**, está em `/etc/passwd` (campo `x`: a senha fica no `/etc/shadow`) e pertence ao grupo **`sudo`**, o que lhe dá os privilégios de superusuário.
 
 **Por que ela está em todas as VMs.** Existem três motivos, que valem a pena explicar na apresentação:
 
 1. **Acesso antes do LDAP existir.** Todo o trabalho dos módulos 1 e 2 (rede e DNS) foi feito entrando por SSH como `administrador`, porque os usuários dos integrantes só passam a existir no módulo 3.
-2. **Acesso se o LDAP ou o DNS caírem.** O Linux procura usuários primeiro nos arquivos locais (`files`) e só depois no SSSD (`sss`), conforme a linha `passwd: files sss` do `/etc/nsswitch.conf`. Como o `administrador` está em `/etc/passwd`, o login dele funciona mesmo que o servidor `ldap` esteja desligado.
+2. **Acesso se o LDAP ou o DNS caírem.** O Linux procura usuários primeiro nos arquivos locais (`files`) e só depois no SSSD (`sss`), conforme a linha `passwd: files systemd sss` do `/etc/nsswitch.conf` (a fonte `systemd` vem entre as duas, e não altera a regra: arquivos locais primeiro). Como o `administrador` está em `/etc/passwd`, o login dele funciona mesmo que o servidor `ldap` esteja desligado.
 3. **Evitar conflito com as contas do LDAP.** O `administrador` não tem o mesmo nome de nenhum integrante, então não "esconde" nenhuma conta do diretório (ver [módulo 4, seção 4.1](04-login-unificado-sssd.md#42-remover-as-contas-locais-dos-integrantes)).
 
 > **Terminologia.** Neste relatório a conta é chamada de **superusuário `administrador`**. O termo *contingência* não é usado, porque a conta não é só reserva: ela é a conta de administração do sistema durante todo o projeto.
@@ -197,49 +207,55 @@ cat /etc/hosts     # só as duas linhas acima
 
 **As duas placas de rede.** Todas as VMs têm duas interfaces:
 
-| Interface | Rede | Uso | Mexemos nela? |
-|:--|:--|:--|:--|
-| `ens160` | Externa (`10.26.2.0/24`, acesso pela VPN) | Gerenciamento por SSH | **Não.** Fica como veio (DHCP), para não perder o acesso à VM |
-| `ens192` | Interna do grupo (`192.168.26.32/28`) | Comunicação entre as VMs e serviços | **Sim.** Recebe o IP fixo e o DNS do grupo |
+| Interface | Rede | Uso |
+|:--|:--|:--|
+| `ens160` | Rede da turma (`10.26.2.0/24`, acesso pela VPN) | Gerenciamento por SSH e entrada das portas encaminhadas pelo `gw` |
+| `ens192` | Rede interna do grupo (`192.168.26.32/28`) | Comunicação entre as VMs, DNS do grupo e saída pela rota padrão do `gw` |
 
-**Como era e como ficou.** O arquivo já trazia o bloco da `ens160`. O trabalho foi **acrescentar o bloco da `ens192`** (as linhas marcadas com `# <- ACRESCENTADO`). Exemplo completo para o `ns1`:
+**Como ficou o arquivo (exemplo real do `ns1`).** As linhas comentadas explicam cada bloco:
 
 ```yaml
 network:
   version: 2
   renderer: networkd
   ethernets:
-    ens160:                     # rede externa / gerenciamento: não alterada
-      dhcp4: true
-    ens192:                     # <- ACRESCENTADO: LAN do Grupo 2
-      dhcp4: false              # <- ACRESCENTADO: IP fixo, sem DHCP
-      addresses:                # <- ACRESCENTADO
-        - 192.168.26.34/28      # <- ACRESCENTADO: IP da VM + máscara /28
-      nameservers:              # <- ACRESCENTADO
-        search: [grupo2.bsi-26-2.maceio.lab]     # domínio de busca
-        addresses: [192.168.26.34, 192.168.26.35] # ns1 e ns2
+    ens160:            # WAN - rede da turma
+      dhcp4: false
+      addresses:
+        - 10.26.2.109/24
+    ens192:            # LAN - rede privada do grupo (Local Network)
+      dhcp4: false
+      addresses:
+        - 192.168.26.34/28
+      routes:
+        - to: default
+          via: 192.168.26.33
+      nameservers:
+        search: [grupo2.bsi-26-2.maceio.lab]
+        addresses: [192.168.26.34, 192.168.26.35]
 ```
 
 | Linha | O que faz |
 |:--|:--|
 | `version: 2` | Versão da sintaxe do Netplan |
 | `renderer: networkd` | Quem aplica a configuração no sistema |
-| `dhcp4: false` | A `ens192` não pede IP a um servidor DHCP; usa o IP escrito abaixo |
-| `addresses: - 192.168.26.34/28` | IP da VM e tamanho da rede. `/28` = máscara `255.255.255.240` = 16 endereços (14 utilizáveis) |
-| `nameservers.addresses` | Servidores DNS que a VM consulta: `ns1` e `ns2` do grupo |
+| `ens160` → `dhcp4: false` + `addresses: - 10.26.2.109/24` | IP fixo na rede da turma, **sem rota e sem DNS** nesta placa |
+| `ens192` → `addresses: - 192.168.26.34/28` | IP da VM e tamanho da rede. `/28` = máscara `255.255.255.240` = 16 endereços (14 utilizáveis) |
+| `routes: - to: default via: 192.168.26.33` | **Rota padrão**: tudo que não é da rede do grupo sai pelo `gw` |
+| `nameservers.addresses: [192.168.26.34, 192.168.26.35]` | Servidores DNS que a VM consulta: `ns1` e `ns2` |
 | `nameservers.search` | **Domínio de busca**: ao digitar `ping www`, o sistema tenta `www.grupo2.bsi-26-2.maceio.lab` |
 
-**IP de cada VM na `ens192`** (a única linha que muda entre os arquivos é `addresses`; os arquivos completos estão no [Anexo D](../anexos/anexo-d-netplan.md)):
+**IP de cada VM** (a diferença entre os arquivos são os dois endereços; os arquivos completos estão no [Anexo D](../anexos/anexo-d-netplan.md)):
 
-| VM | IP da `ens192` |
-|:--|:--|
-| `gw` | `192.168.26.33/28` |
-| `ns1` | `192.168.26.34/28` |
-| `ns2` | `192.168.26.35/28` |
-| `www` | `192.168.26.36/28` |
-| `bd` | `192.168.26.37/28` |
-| `arquivos` | `192.168.26.38/28` |
-| `ldap` | `192.168.26.39/28` |
+| VM | `ens160` | `ens192` |
+|:--|:--|:--|
+| `gw` | `10.26.2.108/24` | `192.168.26.33/28` |
+| `ns1` | `10.26.2.109/24` | `192.168.26.34/28` |
+| `ns2` | `10.26.2.110/24` | `192.168.26.35/28` |
+| `www` | `10.26.2.111/24` | `192.168.26.36/28` |
+| `bd` | `10.26.2.112/24` | `192.168.26.37/28` |
+| `arquivos` | `10.26.2.113/24` | `192.168.26.38/28` |
+| `ldap` | `10.26.2.114/24` | `192.168.26.39/28` |
 
 **Aplicar a configuração**
 
@@ -247,71 +263,77 @@ network:
 sudo netplan try      # aplica e desfaz sozinho em 120 s se você não confirmar com Enter (mais seguro por SSH)
 sudo netplan apply    # aplica de forma definitiva
 ip -c -4 a            # confere: a ens192 deve mostrar o IP escolhido
+ip route              # confere: a rota padrão aponta para 192.168.26.33
 ```
 
-**Verificação**
+**Verificação (real, no `ns1`)**
 
-```bash
-ip -c -4 a                    # a ens192 aparece com 192.168.26.x/28
-ping -c 2 192.168.26.34       # teste de rede interna por IP (antes de existir DNS)
+```text
+default via 192.168.26.33 dev ens192 proto static 
+10.26.2.0/24 dev ens160 proto kernel scope link src 10.26.2.109 
+192.168.26.32/28 dev ens192 proto kernel scope link src 192.168.26.34
 ```
 
-### Evidências por VM
+A rota padrão (`default via 192.168.26.33 dev ens192`) e as duas redes diretamente conectadas aparecem na saída.
 
-<p align="center"><img src="../imagens/aula9/netplan_gw.png" alt="Configuração de rede do `gw`" width="720"></p>
+### Registro da primeira fase (Aula 9)
 
-<p align="center"><em>Figura 1.15: Configuração de rede do `gw`</em></p>
+Na Aula 9 as VMs foram configuradas com a `ens160` ainda em `dhcp4: true`. As capturas abaixo registram esse momento; a configuração final está no arquivo mostrado acima e no [módulo 8, seção 8.3](08-gateway-nat-encaminhamento.md#83-modificações-no-netplan-das-vms).
+
+<p align="center"><img src="../imagens/aula9/netplan_gw.png" alt="Netplan do `gw` na Aula 9" width="720"></p>
+
+<p align="center"><em>Figura 1.15: Netplan do `gw` na Aula 9</em></p>
 
 > 🔎 **O que observar na figura:** O bloco `ens192` com o IP `192.168.26.33/28`.
 
 
-<p align="center"><img src="../imagens/aula9/netplan_ns1.png" alt="Configuração de rede do `ns1`" width="720"></p>
+<p align="center"><img src="../imagens/aula9/netplan_ns1.png" alt="Netplan do `ns1` na Aula 9" width="720"></p>
 
-<p align="center"><em>Figura 1.16: Configuração de rede do `ns1`</em></p>
+<p align="center"><em>Figura 1.16: Netplan do `ns1` na Aula 9</em></p>
 
 > 🔎 **O que observar na figura:** O bloco `ens192` com `192.168.26.34/28` e os `nameservers`.
 
 
-<p align="center"><img src="../imagens/aula9/netplan_ns2.png" alt="Configuração de rede do `ns2`" width="720"></p>
+<p align="center"><img src="../imagens/aula9/netplan_ns2.png" alt="Netplan do `ns2` na Aula 9" width="720"></p>
 
-<p align="center"><em>Figura 1.17: Configuração de rede do `ns2`</em></p>
+<p align="center"><em>Figura 1.17: Netplan do `ns2` na Aula 9</em></p>
 
 > 🔎 **O que observar na figura:** O bloco `ens192` com `192.168.26.35/28`.
 
 
-<p align="center"><img src="../imagens/aula9/netplan_www.png" alt="Configuração de rede do `www`" width="720"></p>
+<p align="center"><img src="../imagens/aula9/netplan_www.png" alt="Netplan do `www` na Aula 9" width="720"></p>
 
-<p align="center"><em>Figura 1.18: Configuração de rede do `www`</em></p>
+<p align="center"><em>Figura 1.18: Netplan do `www` na Aula 9</em></p>
 
 > 🔎 **O que observar na figura:** O bloco `ens192` com `192.168.26.36/28`.
 
 
-<p align="center"><img src="../imagens/aula9/netplan_bd.png" alt="Configuração de rede do `bd`" width="720"></p>
+<p align="center"><img src="../imagens/aula9/netplan_bd.png" alt="Netplan do `bd` na Aula 9" width="720"></p>
 
-<p align="center"><em>Figura 1.19: Configuração de rede do `bd`</em></p>
+<p align="center"><em>Figura 1.19: Netplan do `bd` na Aula 9</em></p>
 
 > 🔎 **O que observar na figura:** O bloco `ens192` com `192.168.26.37/28`.
 
 
-<p align="center"><img src="../imagens/aula9/netplan_arquivos.png" alt="Configuração de rede do servidor `arquivos`" width="720"></p>
+<p align="center"><img src="../imagens/aula9/netplan_arquivos.png" alt="Netplan do servidor `arquivos` na Aula 9" width="720"></p>
 
-<p align="center"><em>Figura 1.20: Configuração de rede do servidor `arquivos`</em></p>
+<p align="center"><em>Figura 1.20: Netplan do servidor `arquivos` na Aula 9</em></p>
 
 > 🔎 **O que observar na figura:** O bloco `ens192` com `192.168.26.38/28`.
 
 
-<p align="center"><img src="../imagens/aula9/netplan_ldap.png" alt="Configuração de rede do `ldap`" width="720"></p>
+<p align="center"><img src="../imagens/aula9/netplan_ldap.png" alt="Netplan do `ldap` na Aula 9" width="720"></p>
 
-<p align="center"><em>Figura 1.21: Configuração de rede do `ldap`</em></p>
+<p align="center"><em>Figura 1.21: Netplan do `ldap` na Aula 9</em></p>
 
 > 🔎 **O que observar na figura:** O bloco `ens192` com `192.168.26.39/28`.
 
 
 ### Problema encontrado: rota padrão duplicada
 
-Ao tentar acrescentar `routes: - to: default via: 192.168.26.33` na `ens192`, o Netplan avisou sobre conflito (*Problem encountered while validating default route consistency*), porque a `ens160` (DHCP) **já fornecia uma rota padrão**. Uma VM com duas rotas padrão pode mandar as respostas do SSH por outra placa e derrubar a conexão.
+Ao acrescentar `routes: - to: default via: 192.168.26.33` na `ens192` enquanto a `ens160` (DHCP) **já fornecia uma rota padrão**, o Netplan avisou sobre conflito (*Problem encountered while validating default route consistency*). Uma VM com duas rotas padrão pode mandar as respostas do SSH por outra placa e derrubar a conexão.
 
-**Solução adotada na primeira fase:** manter na `ens192` apenas `addresses` e `nameservers`, sem rota padrão, preservando o SSH pela VPN. **Na fase de rede atrás do `gw`**, a rota padrão passa para o `gw` e a `ens160` perde a rota — essa alteração do Netplan está documentada no [módulo 8](08-gateway-nat-encaminhamento.md#83-modificações-no-netplan-das-vms).
+**Solução adotada:** na primeira fase, a `ens192` ficou só com `addresses` e `nameservers`. Na configuração final, a `ens160` passou a ter **só o IP fixo, sem rota**, e a rota padrão ficou **somente na `ens192`**, pelo `gw` — o que elimina o conflito ([módulo 8](08-gateway-nat-encaminhamento.md#83-modificações-no-netplan-das-vms)).
 
 ---
 

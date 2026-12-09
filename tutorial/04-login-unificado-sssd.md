@@ -29,7 +29,7 @@ flowchart LR
 
 ## 4.2 Remover as contas locais dos integrantes
 
-**Por que fazer isso antes.** No `/etc/nsswitch.conf`, a ordem é `passwd: files sss`: o sistema consulta **primeiro os arquivos locais** e só depois o SSSD. Se existisse uma conta local `matheus.nascimento` (da etapa anterior da disciplina) com outro UID e outra senha, ela **esconderia** a conta do LDAP.
+**Por que fazer isso antes.** No `/etc/nsswitch.conf`, a ordem é `passwd: files systemd sss`: o sistema consulta **primeiro os arquivos locais** e só depois o SSSD (a fonte `systemd` trata contas dinâmicas do sistema). Se existisse uma conta local `matheus.nascimento` (da etapa anterior da disciplina) com outro UID e outra senha, ela **esconderia** a conta do LDAP.
 
 **O que foi feito** (em cada VM, como `administrador`):
 
@@ -216,12 +216,34 @@ grep matheus.nascimento /etc/passwd # NÃO aparece: a conta não é local
 
 A terceira linha é a **prova** de que a conta vem do LDAP e não de um arquivo local: o `getent` a encontra, o `grep` no `/etc/passwd` não.
 
-| VM | Evidência já registrada |
+Resultado verificado em **09/12/2026** nas VMs `gw`, `ns1`, `ns2`, `www`, `bd` e `arquivos` (a saída é igual nas seis; abaixo, a do `www`):
+
+```text
+$ getent passwd matheus.nascimento
+matheus.nascimento:*:10001:10000:Matheus Nascimento:/home/matheus.nascimento:/bin/bash
+
+$ id matheus.nascimento
+uid=10001(matheus.nascimento) gid=10000(lsor-g2) groups=10000(lsor-g2)
+
+$ grep -c matheus.nascimento /etc/passwd
+0
+
+$ systemctl is-active sssd
+active
+
+$ md5sum /etc/sssd/sssd.conf      # o mesmo resultado nas seis VMs
+39aa82b01de3901b9dc259ae623bb421  /etc/sssd/sssd.conf
+```
+
+| Linha | O que prova |
 |:--|:--|
-| `ns1` | Figura abaixo |
-| `www` | Figura abaixo |
-| `arquivos` | Figura abaixo |
-| `gw`, `ns2`, `bd`, `ldap` | ⚠️ **CONFERIR:** acrescentar a captura do `getent`/`id` |
+| `getent passwd ...` devolve UID `10001`, GID `10000` | O NSS encontra a conta **através do SSSD**, vinda do LDAP |
+| `id ...` mostra o grupo `lsor-g2` | O grupo também vem do LDAP |
+| `grep -c ...` devolve `0` | A conta **não existe** no `/etc/passwd`: não é local |
+| `is-active sssd` → `active` | O serviço está em execução |
+| Mesmo `md5sum` nas seis VMs | O `sssd.conf` é **idêntico** em todas (configuração padronizada) |
+
+As capturas abaixo, da Aula 10, registram as mesmas verificações no momento em que foram feitas:
 
 <p align="center"><img src="../imagens/aula10/prints_exigencias_vm_ns1.png" alt="Verificações do SSSD no `ns1`" width="720"></p>
 
