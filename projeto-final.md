@@ -16,9 +16,9 @@
 * **Período das práticas:** 26/11/2026 a 30/11/2026
 * **Integrantes:**
   * Matheus Nascimento (`matheus.nascimento`) — Matrícula: 2023002369
-  * José Duda (`jose.duda`) — Matrícula: 2023002289
-  * Daniel Costa (`daniel.costa`) — Matrícula: 2023002055
-  * Mateus Santos (`mateus.santos`) — Matrícula: 2023000622
+  * José Pedro Costa Duda (`jose.duda`) — Matrícula: 2023002289
+  * Daniel Costa Alencar (`daniel.costa`) — Matrícula: 2023000622
+  * Mateus Alves dos Santos (`mateus.santos`) — Matrícula: 2023002055
 * **Superusuário local:** `administrador` (conta presente em todas as VMs; ver [módulo 1, seção 1.2](tutorial/01-preparacao-e-rede.md#12-o-superusuário-administrador))
 
 ---
