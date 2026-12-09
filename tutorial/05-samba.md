@@ -326,7 +326,75 @@ ssh matheus.nascimento@arquivos 'ls -l /srv/arquivos/grupo2'
 
 **O arquivo gravado** deve pertencer a `matheus.nascimento` e ao grupo `lsor-g2` (`ls -l /srv/arquivos/grupo2`), os mesmos UID e GID que a conta tem em todas as VMs.
 
-> 📸 **EVIDÊNCIA A INSERIR:** a saída de `ssh ... 'ls -l /srv/arquivos/grupo2'` mostrando o dono e o grupo do arquivo enviado (teste 10 da apresentação).
+**Resultado verificado em 09/12/2026 no `arquivos`**, depois do envio do arquivo `teste-smb.txt` pelo `smbclient`:
+
+```text
+$ ls -ld /srv/arquivos/*
+drwxrws--- 2 root lsor-g2 4096 Nov 30 16:53 /srv/arquivos/grupo2
+drwxrwsr-x 2 root lsor-g2 4096 Nov 30 16:42 /srv/arquivos/publico
+
+$ ls -l /srv/arquivos/grupo2
+total 4
+-rw-rw----+ 1 matheus.nascimento lsor-g2 30 Nov 30 16:53 teste-smb.txt
+```
+
+| O que se vê | Significado |
+|:--|:--|
+| `drwxrws---  root  lsor-g2  .../grupo2` | Pasta com **setgid** (`s`), dono `root`, grupo `lsor-g2`; **outros sem acesso** |
+| `drwxrwsr-x  root  lsor-g2  .../publico` | Igual, mas **outros podem ler e entrar** (`r-x`) |
+| `-rw-rw----+  matheus.nascimento  lsor-g2  teste-smb.txt` | O arquivo enviado pertence a **`matheus.nascimento`** (UID 10001) e ao grupo **`lsor-g2`** (herdado do setgid): os mesmos UID e GID que a conta tem em todas as VMs |
+| O `+` ao final das permissões | O arquivo tem **ACL estendida** (visível com `getfacl`), além das permissões comuns |
+
+Contas cadastradas no Samba e portas em escuta:
+
+```text
+$ pdbedit -L | cut -d: -f1
+jose.duda
+mateus.santos
+matheus.nascimento
+daniel.costa
+novato
+
+$ ss -tlnp | grep -E ':(139|445)\s'
+LISTEN 0      50           0.0.0.0:139       0.0.0.0:*    users:(("smbd",pid=60498,fd=32))                        
+LISTEN 0      50           0.0.0.0:445       0.0.0.0:*    users:(("smbd",pid=60498,fd=31))                        
+LISTEN 0      50              [::]:139          [::]:*    users:(("smbd",pid=60498,fd=30))                        
+LISTEN 0      50              [::]:445          [::]:*    users:(("smbd",pid=60498,fd=29))
+```
+
+O `smbd` escuta nas portas **139** e **445**; as cinco contas são as quatro dos integrantes e o `novato` (cadastrado para o teste de acesso negado).
+
+Configuração efetiva (`testparm -s`) do `arquivos`:
+
+```ini
+# Global parameters
+[global]
+	log file = /var/log/samba/log.%m
+	map to guest = Bad User
+	max log size = 1000
+	server role = standalone server
+	server string = Arquivos do Grupo 2
+	workgroup = LSOR
+	idmap config * : backend = tdb
+
+
+[publico]
+	guest ok = Yes
+	path = /srv/arquivos/publico
+	write list = @lsor-g2
+
+
+[grupo2]
+	create mask = 0660
+	directory mask = 02770
+	force group = lsor-g2
+	path = /srv/arquivos/grupo2
+	read only = No
+	valid users = @lsor-g2
+```
+
+O `testparm -s` mostra também valores que o Samba assume por padrão (por exemplo, `read only = Yes` no `[publico]`, que por isso não aparece escrito, e `directory mask = 02770`, que é o `2770` do arquivo com o bit setgid).
+
 
 <p align="center"><img src="../imagens/aula10/testes_vm_bd_samba_login_unificado.png" alt="Testes do Samba a partir do `bd`" width="720"></p>
 
