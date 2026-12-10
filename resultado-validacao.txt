@@ -1,0 +1,349 @@
+===============================================================
+ Validação do Projeto Final LSOR 2026.2 — Grupo 2
+ Domínio: grupo2.bsi-26-2.maceio.lab   Rede interna: 192.168.26.32/28
+ gw: 10.26.2.108 (WAN ens160) / 192.168.26.33 (LAN ens192)
+ Data/hora: 09/12/2026 20:59:17
+ Executado em: gw.grupo2.bsi-26-2.maceio.lab   Integrante testado: matheus.nascimento
+===============================================================
+
+→ 1. Gateway: nomes, placas e encaminhamento
+[PASSOU] Hostname gw.grupo2.bsi-26-2.maceio.lab
+[PASSOU] WAN ens160 com 10.26.2.108
+[PASSOU] LAN ens192 com 192.168.26.33/28
+[PASSOU] Rota padrão única pela WAN (default via 10.26.2.1 dev ens160 proto static)
+[PASSOU] net.ipv4.ip_forward = 1
+[PASSOU] ip_forward persistente (sysctl.conf ou sysctl.d)
+[PASSOU] gw alcança a internet
+
+→ 2. Gateway: NAT, portas encaminhadas e firewall
+[PASSOU] MASQUERADE de 192.168.26.32/28 saindo pela ens160
+[AVISO]  MASQUERADE com contador zerado
+[AVISO]  2 regras MASQUERADE (duplicadas?)
+[PASSOU] DNAT udp/53 -> 192.168.26.34 (DNS no ns1)
+[PASSOU] DNAT tcp/53 -> 192.168.26.34 (DNS no ns1)
+[PASSOU] DNAT tcp/80 -> 192.168.26.36 (web no www)
+[PASSOU] DNAT tcp/2222 -> 192.168.26.36:22 (SFTP no www)
+[FALHOU] Sem DNAT tcp/445 ->  (Samba)
+[PASSOU] Política da FORWARD = DROP
+[PASSOU] FORWARD aceita respostas (ESTABLISHED,RELATED)
+[PASSOU] FORWARD libera a saída da rede interna
+[PASSOU] FORWARD libera as conexões encaminhadas (DNAT)
+[AVISO]  1 regra(s) ACCEPT da FORWARD com contador zerado
+[PASSOU] iptables-persistent instalado
+[PASSOU] rules.v4 salvo com NAT, DNAT e FORWARD DROP
+
+→ 3. Gateway: login unificado
+[PASSOU] [gw] SSSD ativo
+[AVISO]  [gw] sssd.conf com permissão 640 (o SSSD exige 600)
+[PASSOU] [gw] ldap_uri pelo nome do servidor
+[PASSOU] [gw] matheus.nascimento vem do LDAP (uid 10001) e está no lsor-g2
+[PASSOU] [gw] jose.duda vem do LDAP (uid 10002) e está no lsor-g2
+[PASSOU] [gw] mateus.santos vem do LDAP (uid 10003) e está no lsor-g2
+[PASSOU] [gw] daniel.costa vem do LDAP (uid 10004) e está no lsor-g2
+[PASSOU] [gw] novato no LDAP, sem shell (/usr/sbin/nologin)
+[PASSOU] [gw] pam_mkhomedir ativo
+[PASSOU] [gw] sudo liberado para matheus.nascimento
+[PASSOU] [gw] sudoers com a regra %lsor-g2
+[PASSOU] [gw] SSH aceita login por senha
+
+→ 4. Rede interna: alcance dos servidores
+[PASSOU] ping ns1 (192.168.26.34)
+[PASSOU] ping ns2 (192.168.26.35)
+[PASSOU] ping www (192.168.26.36)
+[PASSOU] ping bd (192.168.26.37)
+[PASSOU] ping arquivos (192.168.26.38)
+[PASSOU] ping ldap (192.168.26.39)
+[PASSOU] Porta 53 aberta em ns1
+[PASSOU] Porta 53 aberta em ns2
+[PASSOU] Porta 80 aberta em www
+[PASSOU] Porta 22 aberta em www
+[PASSOU] Porta 3306 aberta em bd
+[FALHOU] Porta 445 fechada em samba ()
+[PASSOU] Porta 389 aberta em ldap
+
+→ 5.ns1 Servidor ns1 (192.168.26.34)
+[PASSOU] [ns1] Hostname ns1.grupo2.bsi-26-2.maceio.lab
+[PASSOU] [ns1] /etc/hosts: 127.0.1.1 com o FQDN da VM
+[PASSOU] [ns1] ens192 com 192.168.26.34/28
+[PASSOU] [ns1] ens160 mantém 10.26.2.109
+[PASSOU] [ns1] Rota padrão única, via gw (192.168.26.33)
+[PASSOU] [ns1] Netplan sem DHCP
+[PASSOU] [ns1] DNS da VM: ns1 e ns2 do grupo
+[PASSOU] [ns1] Domínio de busca grupo2.bsi-26-2.maceio.lab
+[PASSOU] [ns1] Internet: ping 1.1.1.1
+[PASSOU] [ns1] Saída para a internet pelo gw
+[PASSOU] [ns1] Resolve nomes externos (google.com)
+[PASSOU] [ns1] ldap.grupo2.bsi-26-2.maceio.lab -> 192.168.26.39 (IP interno)
+[PASSOU] [ns1] SSSD ativo
+[AVISO]  [ns1] sssd.conf com permissão 640 (o SSSD exige 600)
+[PASSOU] [ns1] ldap_uri pelo nome do servidor
+[PASSOU] [ns1] matheus.nascimento vem do LDAP (uid 10001) e está no lsor-g2
+[PASSOU] [ns1] jose.duda vem do LDAP (uid 10002) e está no lsor-g2
+[PASSOU] [ns1] mateus.santos vem do LDAP (uid 10003) e está no lsor-g2
+[PASSOU] [ns1] daniel.costa vem do LDAP (uid 10004) e está no lsor-g2
+[PASSOU] [ns1] novato no LDAP, sem shell (/usr/sbin/nologin)
+[PASSOU] [ns1] pam_mkhomedir ativo
+[PASSOU] [ns1] sudo liberado para matheus.nascimento
+[PASSOU] [ns1] sudoers com a regra %lsor-g2
+[PASSOU] [ns1] SSH aceita login por senha
+[PASSOU] [ns1] named ativo
+[PASSOU] [ns1] named-checkconf -z sem erros (configuração e zonas)
+[PASSOU] [ns1] Zona(s) como primário
+[PASSOU] [ns1] Zona reversa declarada
+[PASSOU] [ns1] allow-transfer para o ns2 (192.168.26.35)
+[PASSOU] [ns1] also-notify para o ns2
+[PASSOU] [ns1] Views interna e externa configuradas
+[PASSOU] [ns1] Escutando 53/UDP em 192.168.26.34
+
+→ 5.ns2 Servidor ns2 (192.168.26.35)
+[PASSOU] [ns2] Hostname ns2.grupo2.bsi-26-2.maceio.lab
+[PASSOU] [ns2] /etc/hosts: 127.0.1.1 com o FQDN da VM
+[PASSOU] [ns2] ens192 com 192.168.26.35/28
+[PASSOU] [ns2] ens160 mantém 10.26.2.110
+[PASSOU] [ns2] Rota padrão única, via gw (192.168.26.33)
+[PASSOU] [ns2] Netplan sem DHCP
+[PASSOU] [ns2] DNS da VM: ns1 e ns2 do grupo
+[PASSOU] [ns2] Domínio de busca grupo2.bsi-26-2.maceio.lab
+[PASSOU] [ns2] Internet: ping 1.1.1.1
+[PASSOU] [ns2] Saída para a internet pelo gw
+[PASSOU] [ns2] Resolve nomes externos (google.com)
+[PASSOU] [ns2] ldap.grupo2.bsi-26-2.maceio.lab -> 192.168.26.39 (IP interno)
+[PASSOU] [ns2] SSSD ativo
+[AVISO]  [ns2] sssd.conf com permissão 640 (o SSSD exige 600)
+[PASSOU] [ns2] ldap_uri pelo nome do servidor
+[PASSOU] [ns2] matheus.nascimento vem do LDAP (uid 10001) e está no lsor-g2
+[PASSOU] [ns2] jose.duda vem do LDAP (uid 10002) e está no lsor-g2
+[PASSOU] [ns2] mateus.santos vem do LDAP (uid 10003) e está no lsor-g2
+[PASSOU] [ns2] daniel.costa vem do LDAP (uid 10004) e está no lsor-g2
+[PASSOU] [ns2] novato no LDAP, sem shell (/usr/sbin/nologin)
+[PASSOU] [ns2] pam_mkhomedir ativo
+[PASSOU] [ns2] sudo liberado para matheus.nascimento
+[PASSOU] [ns2] sudoers com a regra %lsor-g2
+[PASSOU] [ns2] SSH aceita login por senha
+[PASSOU] [ns2] named ativo
+[PASSOU] [ns2] named-checkconf sem erros
+[PASSOU] [ns2] Zona(s) como secundário
+[PASSOU] [ns2] Busca a zona no IP interno do ns1 (192.168.26.34)
+[PASSOU] [ns2] Arquivos de zona transferidos em /var/cache/bind
+
+→ 5.www Servidor www (192.168.26.36)
+[PASSOU] [www] Hostname www.grupo2.bsi-26-2.maceio.lab
+[PASSOU] [www] /etc/hosts: 127.0.1.1 com o FQDN da VM
+[PASSOU] [www] ens192 com 192.168.26.36/28
+[PASSOU] [www] ens160 mantém 10.26.2.111
+[PASSOU] [www] Rota padrão única, via gw (192.168.26.33)
+[PASSOU] [www] Netplan sem DHCP
+[PASSOU] [www] DNS da VM: ns1 e ns2 do grupo
+[PASSOU] [www] Domínio de busca grupo2.bsi-26-2.maceio.lab
+[PASSOU] [www] Internet: ping 1.1.1.1
+[PASSOU] [www] Saída para a internet pelo gw
+[PASSOU] [www] Resolve nomes externos (google.com)
+[PASSOU] [www] ldap.grupo2.bsi-26-2.maceio.lab -> 192.168.26.39 (IP interno)
+[PASSOU] [www] SSSD ativo
+[AVISO]  [www] sssd.conf com permissão 640 (o SSSD exige 600)
+[PASSOU] [www] ldap_uri pelo nome do servidor
+[PASSOU] [www] matheus.nascimento vem do LDAP (uid 10001) e está no lsor-g2
+[PASSOU] [www] jose.duda vem do LDAP (uid 10002) e está no lsor-g2
+[PASSOU] [www] mateus.santos vem do LDAP (uid 10003) e está no lsor-g2
+[PASSOU] [www] daniel.costa vem do LDAP (uid 10004) e está no lsor-g2
+[PASSOU] [www] novato no LDAP, sem shell (/usr/sbin/nologin)
+[PASSOU] [www] pam_mkhomedir ativo
+[PASSOU] [www] sudo liberado para matheus.nascimento
+[PASSOU] [www] sudoers com a regra %lsor-g2
+[PASSOU] [www] SSH aceita login por senha
+[PASSOU] [www] Apache ativo
+[FALHOU] [www] Nenhum virtual host com ServerName www.grupo2.bsi-26-2.maceio.lab em sites-enabled
+[PASSOU] [www] Módulo PHP carregado
+[PASSOU] [www] Módulo authnz_ldap carregado
+[PASSOU] [www] php-mysql (pdo_mysql) instalado
+[PASSOU] [www] SSH: novato com ChrootDirectory /srv/sftp
+[PASSOU] [www] SSH: novato com ForceCommand internal-sftp
+[PASSOU] [www] /srv/sftp/novato de root, sem escrita para outros
+[PASSOU] [www] /srv/sftp/novato/arquivos pertence ao novato
+
+→ 5.bd Servidor bd (192.168.26.37)
+[PASSOU] [bd] Hostname bd.grupo2.bsi-26-2.maceio.lab
+[PASSOU] [bd] /etc/hosts: 127.0.1.1 com o FQDN da VM
+[PASSOU] [bd] ens192 com 192.168.26.37/28
+[PASSOU] [bd] ens160 mantém 10.26.2.112
+[PASSOU] [bd] Rota padrão única, via gw (192.168.26.33)
+[PASSOU] [bd] Netplan sem DHCP
+[PASSOU] [bd] DNS da VM: ns1 e ns2 do grupo
+[PASSOU] [bd] Domínio de busca grupo2.bsi-26-2.maceio.lab
+[PASSOU] [bd] Internet: ping 1.1.1.1
+[PASSOU] [bd] Saída para a internet pelo gw
+[PASSOU] [bd] Resolve nomes externos (google.com)
+[PASSOU] [bd] ldap.grupo2.bsi-26-2.maceio.lab -> 192.168.26.39 (IP interno)
+[PASSOU] [bd] SSSD ativo
+[AVISO]  [bd] sssd.conf com permissão 640 (o SSSD exige 600)
+[PASSOU] [bd] ldap_uri pelo nome do servidor
+[PASSOU] [bd] matheus.nascimento vem do LDAP (uid 10001) e está no lsor-g2
+[PASSOU] [bd] jose.duda vem do LDAP (uid 10002) e está no lsor-g2
+[PASSOU] [bd] mateus.santos vem do LDAP (uid 10003) e está no lsor-g2
+[PASSOU] [bd] daniel.costa vem do LDAP (uid 10004) e está no lsor-g2
+[PASSOU] [bd] novato no LDAP, sem shell (/usr/sbin/nologin)
+[PASSOU] [bd] pam_mkhomedir ativo
+[PASSOU] [bd] sudo liberado para matheus.nascimento
+[PASSOU] [bd] sudoers com a regra %lsor-g2
+[PASSOU] [bd] SSH aceita login por senha
+[PASSOU] [bd] MariaDB ativo
+[PASSOU] [bd] Escutando 3306/TCP na rede
+[PASSOU] [bd] Banco projeto existe
+[PASSOU] [bd] Tabelas criadas no banco projeto
+[INFO]   [bd] Usuários do banco: siteapp@192.168.26.36
+[PASSOU] [bd] Usuário da aplicação só a partir do www (192.168.26.36)
+
+→ 5.arquivos Servidor arquivos (192.168.26.38)
+[PASSOU] [arquivos] Hostname arquivos.grupo2.bsi-26-2.maceio.lab
+[PASSOU] [arquivos] /etc/hosts: 127.0.1.1 com o FQDN da VM
+[PASSOU] [arquivos] ens192 com 192.168.26.38/28
+[PASSOU] [arquivos] ens160 mantém 10.26.2.113
+[PASSOU] [arquivos] Rota padrão única, via gw (192.168.26.33)
+[PASSOU] [arquivos] Netplan sem DHCP
+[PASSOU] [arquivos] DNS da VM: ns1 e ns2 do grupo
+[PASSOU] [arquivos] Domínio de busca grupo2.bsi-26-2.maceio.lab
+[PASSOU] [arquivos] Internet: ping 1.1.1.1
+[PASSOU] [arquivos] Saída para a internet pelo gw
+[PASSOU] [arquivos] Resolve nomes externos (google.com)
+[PASSOU] [arquivos] ldap.grupo2.bsi-26-2.maceio.lab -> 192.168.26.39 (IP interno)
+[PASSOU] [arquivos] SSSD ativo
+[AVISO]  [arquivos] sssd.conf com permissão 640 (o SSSD exige 600)
+[PASSOU] [arquivos] ldap_uri pelo nome do servidor
+[PASSOU] [arquivos] matheus.nascimento vem do LDAP (uid 10001) e está no lsor-g2
+[PASSOU] [arquivos] jose.duda vem do LDAP (uid 10002) e está no lsor-g2
+[PASSOU] [arquivos] mateus.santos vem do LDAP (uid 10003) e está no lsor-g2
+[PASSOU] [arquivos] daniel.costa vem do LDAP (uid 10004) e está no lsor-g2
+[PASSOU] [arquivos] novato no LDAP, sem shell (/usr/sbin/nologin)
+[PASSOU] [arquivos] pam_mkhomedir ativo
+[PASSOU] [arquivos] sudo liberado para matheus.nascimento
+[PASSOU] [arquivos] sudoers com a regra %lsor-g2
+[PASSOU] [arquivos] SSH aceita login por senha
+
+→ 5.ldap Servidor ldap (192.168.26.39)
+[PASSOU] [ldap] Hostname ldap.grupo2.bsi-26-2.maceio.lab
+[PASSOU] [ldap] /etc/hosts: 127.0.1.1 com o FQDN da VM
+[PASSOU] [ldap] ens192 com 192.168.26.39/28
+[AVISO]  [ldap] ens160 sem o IP externo 10.26.2.114
+[PASSOU] [ldap] Rota padrão única, via gw (192.168.26.33)
+[PASSOU] [ldap] Netplan sem DHCP
+[PASSOU] [ldap] DNS da VM: ns1 e ns2 do grupo
+[PASSOU] [ldap] Domínio de busca grupo2.bsi-26-2.maceio.lab
+[PASSOU] [ldap] Internet: ping 1.1.1.1
+[PASSOU] [ldap] Saída para a internet pelo gw
+[PASSOU] [ldap] Resolve nomes externos (google.com)
+[FALHOU] [ldap] ldap.grupo2.bsi-26-2.maceio.lab -> '127.0.1.1' (esperado 192.168.26.39)
+[PASSOU] [ldap] SSSD ativo
+[AVISO]  [ldap] sssd.conf com permissão 640 (o SSSD exige 600)
+[PASSOU] [ldap] ldap_uri pelo nome do servidor
+[PASSOU] [ldap] matheus.nascimento vem do LDAP (uid 10001) e está no lsor-g2
+[PASSOU] [ldap] jose.duda vem do LDAP (uid 10002) e está no lsor-g2
+[PASSOU] [ldap] mateus.santos vem do LDAP (uid 10003) e está no lsor-g2
+[PASSOU] [ldap] daniel.costa vem do LDAP (uid 10004) e está no lsor-g2
+[PASSOU] [ldap] novato no LDAP, sem shell (/usr/sbin/nologin)
+[PASSOU] [ldap] pam_mkhomedir ativo
+[PASSOU] [ldap] sudo liberado para matheus.nascimento
+[PASSOU] [ldap] sudoers com a regra %lsor-g2
+[PASSOU] [ldap] SSH aceita login por senha
+[PASSOU] [ldap] slapd ativo
+[PASSOU] [ldap] Escutando 389/TCP
+[PASSOU] [ldap] Base dc=grupo2,dc=bsi-26-2,dc=maceio,dc=lab existe
+[PASSOU] [ldap] ou=usuarios
+[PASSOU] [ldap] ou=grupos
+[PASSOU] [ldap] lsor-g2: posixGroup, gidNumber 10000
+[PASSOU] [ldap] sftpusers: gidNumber 10001, membro novato
+[PASSOU] [ldap] matheus.nascimento: uidNumber 10001
+[PASSOU] [ldap] matheus.nascimento: senha com hash {SSHA}
+[PASSOU] [ldap] jose.duda: uidNumber 10002
+[PASSOU] [ldap] jose.duda: senha com hash {SSHA}
+[PASSOU] [ldap] mateus.santos: uidNumber 10003
+[PASSOU] [ldap] mateus.santos: senha com hash {SSHA}
+[PASSOU] [ldap] daniel.costa: uidNumber 10004
+[PASSOU] [ldap] daniel.costa: senha com hash {SSHA}
+[PASSOU] [ldap] novato: uidNumber 10100
+[PASSOU] [ldap] novato: senha com hash {SSHA}
+
+→ 6. DNS: zonas, secundário, reverso e views
+[PASSOU] @ns1 gw.grupo2.bsi-26-2.maceio.lab -> 192.168.26.33
+[PASSOU] @ns1 ns1.grupo2.bsi-26-2.maceio.lab -> 192.168.26.34
+[PASSOU] @ns1 ns2.grupo2.bsi-26-2.maceio.lab -> 192.168.26.35
+[PASSOU] @ns1 www.grupo2.bsi-26-2.maceio.lab -> 192.168.26.36
+[PASSOU] @ns1 bd.grupo2.bsi-26-2.maceio.lab -> 192.168.26.37
+[PASSOU] @ns1 arquivos.grupo2.bsi-26-2.maceio.lab -> 192.168.26.38
+[PASSOU] @ns1 ldap.grupo2.bsi-26-2.maceio.lab -> 192.168.26.39
+[PASSOU] @ns2 gw.grupo2.bsi-26-2.maceio.lab -> 192.168.26.33
+[PASSOU] @ns2 ns1.grupo2.bsi-26-2.maceio.lab -> 192.168.26.34
+[PASSOU] @ns2 ns2.grupo2.bsi-26-2.maceio.lab -> 192.168.26.35
+[PASSOU] @ns2 www.grupo2.bsi-26-2.maceio.lab -> 192.168.26.36
+[PASSOU] @ns2 bd.grupo2.bsi-26-2.maceio.lab -> 192.168.26.37
+[PASSOU] @ns2 arquivos.grupo2.bsi-26-2.maceio.lab -> 192.168.26.38
+[PASSOU] @ns2 ldap.grupo2.bsi-26-2.maceio.lab -> 192.168.26.39
+[PASSOU] ns1 responde com autoridade (flag aa)
+[PASSOU] ns2 responde com autoridade (flag aa)
+[PASSOU] Registros NS: ns1.grupo2.bsi-26-2.maceio.lab. ns2.grupo2.bsi-26-2.maceio.lab.
+[PASSOU] Mesmo serial no ns1 e no ns2 (2026112606)
+[PASSOU] Serial no formato AAAAMMDDnn
+[PASSOU] @ns1 reverso 192.168.26.39 -> ldap.grupo2.bsi-26-2.maceio.lab.
+[PASSOU] @ns2 reverso 192.168.26.39 -> ldap.grupo2.bsi-26-2.maceio.lab.
+[PASSOU] @ns1 reverso 192.168.26.36 -> www.grupo2.bsi-26-2.maceio.lab.
+[PASSOU] @ns2 reverso 192.168.26.36 -> www.grupo2.bsi-26-2.maceio.lab.
+[PASSOU] ns1 resolve nomes externos (encaminhador)
+[PASSOU] AXFR negado para quem não é o ns2
+[PASSOU] Visão externa: www.grupo2.bsi-26-2.maceio.lab -> 10.26.2.108 (IP externo do gw)
+[PASSOU] Visão externa: ldap.grupo2.bsi-26-2.maceio.lab não existe (NXDOMAIN)
+[PASSOU] O gw resolve www.grupo2.bsi-26-2.maceio.lab pelo DNS interno (192.168.26.36)
+
+→ 7. LDAP e login unificado com matheus.nascimento
+[PASSOU] ldapsearch lista matheus.nascimento
+[PASSOU] ldapsearch lista jose.duda
+[PASSOU] ldapsearch lista mateus.santos
+[PASSOU] ldapsearch lista daniel.costa
+[PASSOU] ldapsearch lista novato
+[PASSOU] [gw] ssh matheus.nascimento@gw com a senha do LDAP, grupo lsor-g2, home criado e sudo
+[PASSOU] [ns1] ssh matheus.nascimento@ns1 com a senha do LDAP, grupo lsor-g2, home criado e sudo
+[PASSOU] [ns2] ssh matheus.nascimento@ns2 com a senha do LDAP, grupo lsor-g2, home criado e sudo
+[PASSOU] [www] ssh matheus.nascimento@www com a senha do LDAP, grupo lsor-g2, home criado e sudo
+[PASSOU] [bd] ssh matheus.nascimento@bd com a senha do LDAP, grupo lsor-g2, home criado e sudo
+[PASSOU] [arquivos] ssh matheus.nascimento@arquivos com a senha do LDAP, grupo lsor-g2, home criado e sudo
+[PASSOU] [ldap] ssh matheus.nascimento@ldap com a senha do LDAP, grupo lsor-g2, home criado e sudo
+
+→ 8. Servidor de arquivos (Samba)
+[FALHOU] Convidado não lê o [publico]
+[FALHOU] matheus.nascimento não grava no [grupo2]
+
+→ 9. Servidor web e banco
+[PASSOU] Página inicial conectada ao MariaDB
+[PASSOU] /admin sem senha: 401
+[PASSOU] /admin com matheus.nascimento: 200
+
+→ 10. SFTP restrito do novato
+[AVISO]  Sem a senha do novato: SFTP restrito não testado
+
+===============================================================
+ RESUMO — Grupo 2 (grupo2.bsi-26-2.maceio.lab)
+ Seção                                          Passou Falhou Avisos
+ 1. Gateway: nomes, placas e encaminhamento            7      0      0
+ 2. Gateway: NAT, portas encaminhadas e firewall      11      1      3
+ 3. Gateway: login unificado                          11      0      1
+ 4. Rede interna: alcance dos servidores              12      1      0
+ 5.ns1 Servidor ns1 (192.168.26.34)                   31      0      1
+ 5.ns2 Servidor ns2 (192.168.26.35)                   28      0      1
+ 5.www Servidor www (192.168.26.36)                   31      1      1
+ 5.bd Servidor bd (192.168.26.37)                     28      0      1
+ 5.arquivos Servidor arquivos (192.168.26.38)         23      0      1
+ 5.ldap Servidor ldap (192.168.26.39)                 38      1      2
+ 6. DNS: zonas, secundário, reverso e views          28      0      0
+ 7. LDAP e login unificado com matheus.nascimento     12      0      0
+ 8. Servidor de arquivos (Samba)                       0      2      0
+ 9. Servidor web e banco                               3      0      0
+ 10. SFTP restrito do novato                           0      0      1
+ ---------------------------------------------------------------
+   Passou: 263   Falhou: 6   Avisos: 12
+   Aproveitamento: 97%
+   Resultado: revisar os itens que falharam
+ Testes que o script não faz (fazer na apresentação):
+   - pela VPN: dig www.grupo2.bsi-26-2.maceio.lab (-> 10.26.2.108), página web, Samba e sftp -P 2222 pelo nome;
+   - troca de senha com ldappasswd e novo login em todas as VMs;
+   - parar o named do ns1 e resolver nomes só com o ns2;
+   - cadastrar um registro no /admin e conferir com SELECT no bd.
+ Relatório salvo em: /home/administrador/validacao-pf-grupo2-20261209-2359.txt
+===============================================================
